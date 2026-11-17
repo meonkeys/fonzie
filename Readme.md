@@ -1,10 +1,20 @@
 # 🫧 NCT - nextcloud text
 
-Receive and send SMS and MMS messages with your phone using Nextcloud.
+Receive and send SMS and MMS messages with your Android phone using Nextcloud.
 
 ## User guide
 
-tbd - easy end-user setup instructions
+### Setup
+
+1. install [SMSGate](https://github.com/capcom6/android-sms-gateway) on phone
+1. start SMSGate local server on phone
+1. add secrets to Nextcloud
+1. install NCT on Nextcloud server
+
+### Usage
+
+1. open NCT app
+1. send & receive messages
 
 ## Developer guide
 
