@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>nct</id>
+    <name>NCT</name>
+    <summary>Send and receive your phone's text messages from Nextcloud</summary>
+    <description>Read and reply to text messages on your Android phone via Nextcloud.</description>
+    <version>0.1.0</version>
+    <licence>agpl</licence>
+    <author>Adam Monsen</author>
+    <namespace>Nct</namespace>
+    <category>social</category>
+    <bugs>https://example.com/TODO</bugs>
+    <dependencies>
+        <nextcloud min-version="34" max-version="36"/>
+    </dependencies>
+</info>
