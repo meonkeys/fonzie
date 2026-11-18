@@ -8,6 +8,7 @@ use OCA\Nct\Model\Conversation;
 use OCA\Nct\Service\ContactLookup;
 use OCA\Nct\Service\MessageService;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
@@ -23,6 +24,7 @@ final class InboxController extends Controller {
 	}
 
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/inbox')]
 	public function index(): DataResponse {
 		$conversations = array_map(
 			fn (Conversation $c) => [

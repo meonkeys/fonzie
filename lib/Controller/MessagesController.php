@@ -7,6 +7,7 @@ namespace OCA\Nct\Controller;
 use OCA\Nct\Service\MessageService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
@@ -21,6 +22,7 @@ final class MessagesController extends Controller {
 	}
 
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/messages')]
 	public function create(string $address, string $body): DataResponse {
 		if ($address === '' || $body === '') {
 			return new DataResponse(['error' => 'address and body are required'], Http::STATUS_BAD_REQUEST);
