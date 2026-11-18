@@ -4,7 +4,7 @@ See Readme.md first.
 
 ## How to work on this project
 
-Dear robots,
+Dear robots (and humans!),
 
 - This is not a vibe-coded app. Humans must be able to maintain it with and without you. Confirm human understanding (don't assume it) and teach as you go: Explain the why, keep explanations short and useful.
 - Code for maintenance and approachability.

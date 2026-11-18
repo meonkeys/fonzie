@@ -45,7 +45,7 @@ Then set the gateway secrets (see Setup above) and open `http://localhost:8080/a
 ### Philosophy
 
 This is not a vibe-coded app.
-See `AGENTS.md` -- this is for humans too.
+See `AGENTS.md`.
 
 If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message trailer. Other forms are OK as appropriate--your call as to what best describes your workflow. If it is fully AI-generated, you (a human) are still responsible for it! Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-contributions-assisted-by-git-trailer-standard) and [this too](https://heios.github.io/research/2026-07-08/ai-commit-attribution/).
 
