@@ -30,7 +30,7 @@
 				<form class="nct__compose" @submit.prevent="send">
 					<input v-model="draftAddress" placeholder="Phone number" required>
 					<input v-model="draftBody" placeholder="Message" required>
-					<NcButton native-type="submit">
+					<NcButton type="submit">
 						Send
 					</NcButton>
 				</form>

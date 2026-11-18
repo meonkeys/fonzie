@@ -62,7 +62,7 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
         - [x] vue UI
         - [x] read SMS (no MMS/group yet)
         - [x] send SMS (no MMS/group yet)
-- [ ] implement send message
+- [x] implement send message
 - [ ] display sent messages
 - [ ] MMS support
 - [ ] group messages
