@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace OCA\Nct\AppInfo;
 
+use OCA\Nct\Contacts\NextcloudContactLookup;
 use OCA\Nct\Db\MessageMapper;
 use OCA\Nct\Gateway\SmsGatewayClient;
+use OCA\Nct\Service\ContactLookup;
 use OCA\Nct\Service\GatewayClient;
 use OCA\Nct\Service\MessageRepository;
 use OCP\AppFramework\App;
@@ -23,6 +25,7 @@ final class Application extends App implements IBootstrap {
 	public function register(IRegistrationContext $context): void {
 		$context->registerService(MessageRepository::class, fn ($c) => $c->get(MessageMapper::class));
 		$context->registerService(GatewayClient::class, fn ($c) => $c->get(SmsGatewayClient::class));
+		$context->registerService(ContactLookup::class, fn ($c) => $c->get(NextcloudContactLookup::class));
 	}
 
 	public function boot(IBootContext $context): void {

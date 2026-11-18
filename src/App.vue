@@ -9,7 +9,7 @@
 						:key="conversation.address"
 						:class="{ 'nct__conversation--active': conversation.address === selectedAddress }"
 						@click="selectConversation(conversation.address)">
-						<strong>{{ conversation.address }}</strong>
+						<strong>{{ conversation.name ?? conversation.address }}</strong>
 						<div class="nct__preview">{{ latestBody(conversation) }}</div>
 					</li>
 				</ul>

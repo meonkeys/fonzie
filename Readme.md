@@ -66,8 +66,8 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
 - [ ] display sent messages
 - [ ] MMS support
 - [ ] group messages
-- [ ] normalize/smart-match phone numbers
-- [ ] match phone numbers with nextcloud contacts
+- [x] normalize/smart-match phone numbers
+- [x] match phone numbers with nextcloud contacts
 
 ## Copyright and license
 
