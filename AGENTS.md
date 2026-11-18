@@ -15,3 +15,4 @@ Dear robots,
 - Keep tests minimal and useful. Don't test library code. More unit tests, less integration tests, few end-to-end/acceptance tests.
 - Automate conservatively. Some human interaction is acceptable, especially if it increases human understanding.
 - Ensure everything builds and tests locally and offline (after a one-time setup). Ruthlessly limit online / 3rd-party dependencies.
+- Commit trailer: use `Assisted-by: claude-sonnet-5` (not `Co-Authored-By:` or `Generated-by:`).
