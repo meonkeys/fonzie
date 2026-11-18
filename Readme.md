@@ -51,21 +51,12 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
 
 ## To do
 
-- [x] MVP: working example of receiving & sending texts through Nextcloud web ui, via phone
-    - [x] Android
-        - [x] use [existing gateway app](https://github.com/capcom6/android-sms-gateway/)
-            - [x] confirm project health/safety - looks ok
-            - [x] choose: on-device API (local server). Don't use: sms-gate.app's server & FCS (public cloud server), self-hosted (private server)
-        - [x] ~~new, android app (SMS/MMS/RCS looks complex)~~
-    - [x] Nextcloud
-        - [x] backend
-        - [x] vue UI
-        - [x] read SMS (no MMS/group yet)
-        - [x] send SMS (no MMS/group yet)
-- [x] implement send message
-- [ ] display sent messages
+- [ ] display dates
+- [ ] display sent message status (delivered/read, if/as available)
 - [ ] MMS support
 - [ ] group messages
+- [x] MVP: nextcloud app, db, works w/gateway running on phone
+- [x] implement send message
 - [x] normalize/smart-match phone numbers
 - [x] match phone numbers with nextcloud contacts
 
