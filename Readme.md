@@ -7,7 +7,9 @@ Receive and send SMS and MMS messages with your Android phone using Nextcloud.
 ### Setup
 
 1. install [SMSGate](https://github.com/capcom6/android-sms-gateway) on phone
-1. start SMSGate local server on phone
+1. in SMSGate app
+    1. touch "START SERVICE" so app will start capturing SMS messages
+    1. toggle "Local server" on for easy local API access (⚠️ warning: **unencrypted**)
 1. add secrets to Nextcloud
 1. install NCT on Nextcloud server
 
