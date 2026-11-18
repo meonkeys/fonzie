@@ -137,7 +137,8 @@ export default {
 }
 
 .nct__messages li {
-	margin: 4px 0;
+	margin-top: 4px;
+	margin-bottom: 4px;
 	padding: 6px 10px;
 	border-radius: 8px;
 	max-width: 60%;
