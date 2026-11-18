@@ -13,7 +13,7 @@ setup:
 	docker build --target test -t nct-test .
 	$(RUN) nct-test composer install
 	docker build --target assets -t nct-assets .
-	$(RUN) nct-assets npm ci
+	$(RUN) nct-assets npm clean-install
 
 test:
 	$(RUN) nct-test composer/bin/phpunit
