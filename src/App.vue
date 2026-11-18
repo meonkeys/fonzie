@@ -24,6 +24,9 @@
 						{{ message.body }}
 					</li>
 				</ul>
+				<p v-else-if="loading">
+					Loading…
+				</p>
 				<p v-else>
 					Select a conversation, or start a new one below.
 				</p>
@@ -63,6 +66,7 @@ export default {
 			selectedAddress: null,
 			draftAddress: '',
 			draftBody: '',
+			loading: true,
 		}
 	},
 
@@ -92,6 +96,7 @@ export default {
 			if (this.selectedAddress === null && this.conversations.length > 0) {
 				this.selectConversation(this.conversations[0].address)
 			}
+			this.loading = false
 		},
 
 		async send() {
