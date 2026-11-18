@@ -51,10 +51,11 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
 
 ## To do
 
-- [ ] display dates
+- [ ] show new messages received as they arrive
+- [ ] show dates/times
 - [ ] display sent message status (delivered/read, if/as available)
 - [ ] MMS support
-- [ ] group messages
+- [ ] group text support
 - [x] MVP: nextcloud app, db, works w/gateway running on phone
 - [x] implement send message
 - [x] normalize/smart-match phone numbers
