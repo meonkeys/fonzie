@@ -53,7 +53,10 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
 
 - [ ] show new messages received as they arrive
 - [ ] show dates/times
+    - [ ] each day: centered, e.g. "Monday, Nov 9 • 6:13 PM"
+    - [ ] each message: timestamp in lower-right of message bubble, e.g. "6:13 PM"
 - [ ] display sent message status (delivered/read, if/as available)
+    - [ ] check marks in lower-right, right of message timestamp
 - [ ] MMS support
 - [ ] group text support
 - [x] MVP: nextcloud app, db, works w/gateway running on phone
