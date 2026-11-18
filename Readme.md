@@ -1,29 +1,37 @@
 # 🫧 NCT - nextcloud text
 
-Receive and send SMS and MMS messages with your Android phone using Nextcloud.
+View, receive, and send SMS and MMS messages with an existing Android phone+plan using Nextcloud.
 
-Requires [🚀 SMS Gateway for Android™](https://docs.sms-gate.app) installed on an Android phone.
+Requires free and open source [🚀 SMS Gateway for Android™](https://docs.sms-gate.app) app installed on an Android phone.
+For simplicity and privacy, only the SMSGate [Local server mode](https://docs.sms-gate.app/getting-started/local-server/) is supported.
+
+SMSGate Local server mode runs a web/API server on your phone and connections are unencrypted.
+NCT requires 2-way access between your phone and Nextcloud.
+Use NCT only on a private/secure network.
 
 ## User guide
 
 ### Setup
 
 1. install [SMSGate](https://github.com/capcom6/android-sms-gateway) on phone
-1. in SMSGate app
+1. start gateway
+    1. toggle on "Local server" for easy local API access (⚠️ warning: **unencrypted**)
     1. touch "START SERVICE" so app will start capturing SMS messages
-    1. toggle "Local server" on for easy local API access (⚠️ warning: **unencrypted**)
-1. add secrets to Nextcloud:
+1. add gateway secrets to Nextcloud:
     ```
-    occ config:app:set nct gateway_url --value="http://<phone-ip>:8080"
-    occ config:app:set nct gateway_login --value="<login>"
-    occ config:app:set nct gateway_password --value="<password>"
+    occ config:app:set --sensitive nct gateway_url      --value="http://<phone-ip>:8080"
+    occ config:app:set --sensitive nct gateway_login    --value="<basicAuthLogin>"
+    occ config:app:set --sensitive nct gateway_password --value="<password>"
     ```
 1. install NCT on Nextcloud server
 
 ### Usage
 
-1. open NCT app
-1. send & receive messages
+Open `https://nextcloud-server/apps/nct/`.
+
+> [!TIP]
+> Touch "STOP SERVICE" to stop the SMSGate web/API server.
+> Only toggling off "Local server" will _not_ stop the web/API server.
 
 ## Developer guide
 
@@ -37,7 +45,7 @@ make test       # run phpunit
 make assets     # build the Vue UI (webpack)
 make dev-up     # start a throwaway Nextcloud instance at localhost:8080 (admin/admin)
 make dev-enable # enable the nct app in that instance
-make dev-down   # stop it
+make dev-down   # stop container(s)
 ```
 
 Then set the gateway secrets (see Setup above) and open `http://localhost:8080/apps/nct/`.
@@ -51,14 +59,22 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
 
 ## To do
 
-- [ ] show new messages received as they arrive
+- [ ] do we actually need `use RuntimeException`? I thought that was predefined
+- [ ] investigate `npm warn EBADENGINE` warnings during `npm clean-install`
+- [ ] investigate `QueryException` errors in nextcloud log (`Could not resolve OCA\Nct\Service\ContactLookup! Class can not be instantiated`)
+- [ ] show new messages received [as they arrive](https://docs.sms-gate.app/getting-started/webhooks/)
 - [ ] show dates/times
     - [ ] each day: centered, e.g. "Monday, Nov 9 • 6:13 PM"
     - [ ] each message: timestamp in lower-right of message bubble, e.g. "6:13 PM"
 - [ ] display sent message status (delivered/read, if/as available)
+    - [x] note: requires 2-way access between nextcloud server and phone
     - [ ] check marks in lower-right, right of message timestamp
 - [ ] MMS support
 - [ ] group text support
+- [ ] understand every line of code
+- [ ] review [tutorials/best practices](https://nextcloud.com/developer/#tutorials)
+- [ ] support other SMSGate modes of operation? e.g. [their cloud](https://docs.sms-gate.app/getting-started/public-cloud-server/), [self-hosted](https://docs.sms-gate.app/getting-started/private-server/)
+- [x] mark secrets as sensitive in nextcloud app config
 - [x] MVP: nextcloud app, db, works w/gateway running on phone
 - [x] implement send message
 - [x] normalize/smart-match phone numbers
@@ -70,11 +86,16 @@ Copyright ©2026 [Adam Monsen](https://adammonsen.com)
 
 License: AGPL v3 or later (see COPYING).
 
-## Similar / previous / related work
+## Resources
 
-- https://apps.nextcloud.com/apps/sms_relentless - requires an SMS/MMS enabled phone number acquired from Telnyx, Plivo, Twilio
-- https://github.com/nerzhul/ncsms-android - dead for years
-    - https://f-droid.org/packages/fr.unix_experience.owncloud_sms/ - v2.0.5 added Dec 23, 2018
-- https://github.com/nextcloud/ocsms - dead for years
-- https://github.com/eblah/nextcloud-messagevault - dead for years
-- https://github.com/capcom6/android-sms-gateway/ - active, complex?, depends on their API server and FCM in some modes
+- Related work
+    - https://apps.nextcloud.com/apps/sms_relentless - requires an SMS/MMS enabled phone number acquired from Telnyx, Plivo, Twilio
+    - https://github.com/nerzhul/ncsms-android - abandoned
+        - https://f-droid.org/packages/fr.unix_experience.owncloud_sms/ - v2.0.5 added Dec 23, 2018
+    - https://github.com/nextcloud/ocsms - abandoned
+    - https://github.com/eblah/nextcloud-messagevault - abandoned
+    - https://github.com/bogkonstantin/android_income_sms_gateway_webhook - abandoned?
+        - https://f-droid.org/packages/tech.bogomolov.incomingsmsgateway/ - v2.4.0 added Jun 11, 2026
+- [patch: SMSGate without Firebase Cloud Messaging](https://github.com/capcom6/android-sms-gateway/pull/481) (WIP as of 2026-11-18)
+- [issue: get SMSGate on F-Droid](https://github.com/capcom6/android-sms-gateway/issues/165) (WIP as of 2026-11-18)
+- if you just want to be able to write text messages with a keyboard, consider pairing a bluetooth keyboard with your phone
