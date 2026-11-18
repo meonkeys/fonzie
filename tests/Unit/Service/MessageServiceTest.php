@@ -24,6 +24,17 @@ final class MessageServiceTest extends TestCase {
 		$this->assertSame([['address' => '+15551234567', 'body' => 'hi']], $gateway->sent);
 	}
 
+	public function testSendingNormalizesTheAddress(): void {
+		$repository = new InMemoryMessageRepository();
+		$gateway = new InMemoryGatewayClient();
+		$service = new MessageService($repository, $gateway);
+
+		$sent = $service->sendMessage('(555) 123-4567', 'hi');
+
+		$this->assertSame('+15551234567', $sent->address);
+		$this->assertSame([['address' => '+15551234567', 'body' => 'hi']], $gateway->sent);
+	}
+
 	public function testListingGroupsWhatTheRepositoryHolds(): void {
 		$repository = new InMemoryMessageRepository();
 		$repository->messages = [

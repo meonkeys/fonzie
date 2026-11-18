@@ -8,6 +8,7 @@ use OCA\Nct\Model\Conversation;
 use OCA\Nct\Model\ConversationGrouper;
 use OCA\Nct\Model\Direction;
 use OCA\Nct\Model\Message;
+use OCA\Nct\Model\PhoneNumber;
 
 final class MessageService {
 	public function __construct(
@@ -37,6 +38,7 @@ final class MessageService {
 	}
 
 	public function sendMessage(string $address, string $body): Message {
+		$address = PhoneNumber::normalize($address);
 		$this->gateway->send($address, $body);
 		$message = new Message($address, $body, Direction::Outgoing, time());
 		$this->repository->save($message);

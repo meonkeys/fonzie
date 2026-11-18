@@ -1,4 +1,5 @@
 <template>
+	<NcContent app-name="nct">
 	<NcAppContent>
 		<div class="nct">
 			<aside class="nct__conversations">
@@ -7,7 +8,7 @@
 						v-for="conversation in conversations"
 						:key="conversation.address"
 						:class="{ 'nct__conversation--active': conversation.address === selectedAddress }"
-						@click="selectedAddress = conversation.address">
+						@click="selectConversation(conversation.address)">
 						<strong>{{ conversation.address }}</strong>
 						<div class="nct__preview">{{ latestBody(conversation) }}</div>
 					</li>
@@ -37,6 +38,7 @@
 			</section>
 		</div>
 	</NcAppContent>
+	</NcContent>
 </template>
 
 <script>
@@ -44,6 +46,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcButton from '@nextcloud/vue/components/NcButton'
+import NcContent from '@nextcloud/vue/components/NcContent'
 
 export default {
 	name: 'App',
@@ -51,6 +54,7 @@ export default {
 	components: {
 		NcAppContent,
 		NcButton,
+		NcContent,
 	},
 
 	data() {
@@ -77,9 +81,17 @@ export default {
 			return conversation.messages[conversation.messages.length - 1].body
 		},
 
+		selectConversation(address) {
+			this.selectedAddress = address
+			this.draftAddress = address
+		},
+
 		async loadConversations() {
 			const response = await axios.get(generateUrl('/apps/nct/inbox'))
 			this.conversations = response.data
+			if (this.selectedAddress === null && this.conversations.length > 0) {
+				this.selectConversation(this.conversations[0].address)
+			}
 		},
 
 		async send() {

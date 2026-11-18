@@ -8,6 +8,7 @@ use AndroidSmsGateway\Client;
 use AndroidSmsGateway\Domain\MessageBuilder;
 use OCA\Nct\Model\Direction;
 use OCA\Nct\Model\Message;
+use OCA\Nct\Model\PhoneNumber;
 use OCA\Nct\Service\GatewayClient;
 use OCP\IAppConfig;
 use Override;
@@ -44,7 +45,7 @@ final class SmsGatewayClient implements GatewayClient {
 					throw new RuntimeException("Gateway sent an unparseable date: {$incoming->CreatedAt()}");
 				}
 
-				return new Message($incoming->Sender(), $incoming->ContentPreview(), Direction::Incoming, $sentAt);
+				return new Message(PhoneNumber::normalize($incoming->Sender()), $incoming->ContentPreview(), Direction::Incoming, $sentAt);
 			},
 			$this->client()->ListInboxMessages(),
 		));
