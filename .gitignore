@@ -4,4 +4,3 @@
 /js/
 /.phpunit.result.cache
 /.php-cs-fixer.cache
-/.local-creds.json
