@@ -27,6 +27,7 @@ final class ConversationGrouper {
 		$conversations = [];
 		foreach ($byAddress as $address => $bucket) {
 			// (string) because PHP turns numeric-looking array keys into ints.
+			/** @psalm-suppress RedundantCast */
 			$conversations[] = new Conversation((string)$address, $bucket);
 		}
 

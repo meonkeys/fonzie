@@ -9,7 +9,7 @@ namespace OCA\Nct\Model;
  */
 final class Conversation {
 	/**
-	 * @param list<Message> $messages already sorted oldest first, never empty
+	 * @param non-empty-list<Message> $messages already sorted oldest first
 	 */
 	public function __construct(
 		public readonly string $address,

@@ -6,6 +6,7 @@ namespace OCA\Nct\Tests\Unit\Service;
 
 use OCA\Nct\Model\Message;
 use OCA\Nct\Service\GatewayClient;
+use Override;
 
 /**
  * Test double: no network, no phone.
@@ -17,10 +18,12 @@ final class InMemoryGatewayClient implements GatewayClient {
 	/** @var list<Message> */
 	public array $toFetch = [];
 
+	#[Override]
 	public function send(string $address, string $body): void {
 		$this->sent[] = ['address' => $address, 'body' => $body];
 	}
 
+	#[Override]
 	public function fetchMessages(): array {
 		return $this->toFetch;
 	}

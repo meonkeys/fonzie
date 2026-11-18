@@ -9,15 +9,17 @@ use OCA\Nct\Model\Message;
 use OCA\Nct\Service\MessageRepository;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\IDBConnection;
+use Override;
 
 /**
  * @template-extends QBMapper<MessageEntity>
  */
-class MessageMapper extends QBMapper implements MessageRepository {
+final class MessageMapper extends QBMapper implements MessageRepository {
 	public function __construct(IDBConnection $db) {
 		parent::__construct($db, 'nct_messages', MessageEntity::class);
 	}
 
+	#[Override]
 	public function save(Message $message): void {
 		$entity = new MessageEntity();
 		$entity->setAddress($message->address);
@@ -28,6 +30,7 @@ class MessageMapper extends QBMapper implements MessageRepository {
 	}
 
 	/** @return list<Message> */
+	#[Override]
 	public function findAll(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName());

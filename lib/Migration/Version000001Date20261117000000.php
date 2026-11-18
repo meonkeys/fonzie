@@ -9,10 +9,18 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
+use Override;
 
-class Version000001Date20261117000000 extends SimpleMigrationStep {
+final class Version000001Date20261117000000 extends SimpleMigrationStep {
+	/**
+	 * @param Closure():ISchemaWrapper $schemaClosure
+	 * @param array{tablePrefix?: string} $options
+	 * @psalm-suppress MethodSignatureMismatch IMigrationStep documents $options'
+	 *     shape only in its own docblock, not its native signature; Psalm wants
+	 *     an exact (impossible) native match instead of honoring the @param above.
+	 */
+	#[Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/** @var ISchemaWrapper $schema */
 		$schema = $schemaClosure();
 
 		if (!$schema->hasTable('nct_messages')) {

@@ -51,10 +51,12 @@ Then set the gateway secrets (see Setup above) and open `http://localhost:8080/a
         - [x] vue UI
         - [x] read SMS (no MMS/group yet)
         - [x] send SMS (no MMS/group yet)
+- [ ] implement send message
+- [ ] display sent messages
 - [ ] MMS support
 - [ ] group messages
 - [ ] normalize/smart-match phone numbers
-- [ ] gracefully 
+- [ ] match phone numbers with nextcloud contacts
 
 ## Similar / previous / related work
 

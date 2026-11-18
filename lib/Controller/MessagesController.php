@@ -11,7 +11,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 
-class MessagesController extends Controller {
+final class MessagesController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,

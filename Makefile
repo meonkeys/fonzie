@@ -3,10 +3,11 @@
 # after that, everything runs offline.
 
 # Run containers as the host user so files written into the bind-mounted
-# repo (composer/, node_modules/) aren't owned by root.
-RUN = docker run --rm --user "$$(id -u):$$(id -g)" -v "$$PWD":/app -w /app
+# repo (composer/, node_modules/) aren't owned by root. HOME=/tmp gives
+# psalm/npm a writable cache dir.
+RUN = docker run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$$PWD":/app -w /app
 
-.PHONY: setup test assets dev-up dev-down dev-enable
+.PHONY: setup test lint cs-fix assets dev-up dev-down dev-enable
 
 setup:
 	docker build --target test -t nct-test .
@@ -16,6 +17,14 @@ setup:
 
 test:
 	$(RUN) nct-test composer/bin/phpunit
+
+lint:
+	$(RUN) nct-test composer lint:lint
+	$(RUN) nct-test composer cs:check
+	$(RUN) nct-test composer/bin/psalm.phar --threads=1 --no-diff
+
+cs-fix:
+	$(RUN) nct-test composer cs:fix
 
 assets:
 	$(RUN) nct-assets npm run build

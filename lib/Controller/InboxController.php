@@ -10,7 +10,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 
-class InboxController extends Controller {
+final class InboxController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,

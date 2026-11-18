@@ -16,10 +16,14 @@ use OCP\AppFramework\Db\Entity;
  * @method int getSentAt()
  * @method void setSentAt(int $sentAt)
  */
-class MessageEntity extends Entity {
+final class MessageEntity extends Entity {
+	/** @var string */
 	protected $address;
+	/** @var string */
 	protected $body;
+	/** @var string */
 	protected $direction;
+	/** @var int */
 	protected $sentAt;
 
 	public function __construct() {
