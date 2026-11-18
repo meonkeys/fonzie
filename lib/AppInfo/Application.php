@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\Nct\AppInfo;
+
+use OCA\Nct\Db\MessageMapper;
+use OCA\Nct\Gateway\SmsGatewayClient;
+use OCA\Nct\Service\GatewayClient;
+use OCA\Nct\Service\MessageRepository;
+use OCP\AppFramework\App;
+use OCP\AppFramework\Bootstrap\IBootContext;
+use OCP\AppFramework\Bootstrap\IBootstrap;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
+
+class Application extends App implements IBootstrap {
+	public const APP_ID = 'nct';
+
+	public function __construct() {
+		parent::__construct(self::APP_ID);
+	}
+
+	public function register(IRegistrationContext $context): void {
+		$context->registerService(MessageRepository::class, fn ($c) => $c->get(MessageMapper::class));
+		$context->registerService(GatewayClient::class, fn ($c) => $c->get(SmsGatewayClient::class));
+	}
+
+	public function boot(IBootContext $context): void {
+	}
+}

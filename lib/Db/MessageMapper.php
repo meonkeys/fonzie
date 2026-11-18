@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\Nct\Db;
+
+use OCA\Nct\Model\Direction;
+use OCA\Nct\Model\Message;
+use OCA\Nct\Service\MessageRepository;
+use OCP\AppFramework\Db\QBMapper;
+use OCP\IDBConnection;
+
+/**
+ * @template-extends QBMapper<MessageEntity>
+ */
+class MessageMapper extends QBMapper implements MessageRepository {
+	public function __construct(IDBConnection $db) {
+		parent::__construct($db, 'nct_messages', MessageEntity::class);
+	}
+
+	public function save(Message $message): void {
+		$entity = new MessageEntity();
+		$entity->setAddress($message->address);
+		$entity->setBody($message->body);
+		$entity->setDirection($message->direction->value);
+		$entity->setSentAt($message->sentAt);
+		$this->insert($entity);
+	}
+
+	/** @return list<Message> */
+	public function findAll(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName());
+
+		return array_map(
+			fn (MessageEntity $entity) => new Message(
+				$entity->getAddress(),
+				$entity->getBody(),
+				Direction::from($entity->getDirection()),
+				$entity->getSentAt(),
+			),
+			$this->findEntities($qb),
+		);
+	}
+}

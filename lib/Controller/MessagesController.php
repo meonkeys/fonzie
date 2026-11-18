@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\Nct\Controller;
+
+use OCA\Nct\Service\MessageService;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\DataResponse;
+use OCP\IRequest;
+
+class MessagesController extends Controller {
+	public function __construct(
+		string $appName,
+		IRequest $request,
+		private readonly MessageService $service,
+	) {
+		parent::__construct($appName, $request);
+	}
+
+	#[NoAdminRequired]
+	public function create(string $address, string $body): DataResponse {
+		if ($address === '' || $body === '') {
+			return new DataResponse(['error' => 'address and body are required'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new DataResponse($this->service->sendMessage($address, $body));
+	}
+}

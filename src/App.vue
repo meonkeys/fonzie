@@ -1,0 +1,164 @@
+<template>
+	<NcAppContent>
+		<div class="nct">
+			<aside class="nct__conversations">
+				<ul>
+					<li
+						v-for="conversation in conversations"
+						:key="conversation.address"
+						:class="{ 'nct__conversation--active': conversation.address === selectedAddress }"
+						@click="selectedAddress = conversation.address">
+						<strong>{{ conversation.address }}</strong>
+						<div class="nct__preview">{{ latestBody(conversation) }}</div>
+					</li>
+				</ul>
+			</aside>
+
+			<section class="nct__thread">
+				<ul v-if="selectedConversation" class="nct__messages">
+					<li
+						v-for="(message, index) in selectedConversation.messages"
+						:key="index"
+						:class="'nct__message--' + message.direction">
+						{{ message.body }}
+					</li>
+				</ul>
+				<p v-else>
+					Select a conversation, or start a new one below.
+				</p>
+
+				<form class="nct__compose" @submit.prevent="send">
+					<input v-model="draftAddress" placeholder="Phone number" required>
+					<input v-model="draftBody" placeholder="Message" required>
+					<NcButton native-type="submit">
+						Send
+					</NcButton>
+				</form>
+			</section>
+		</div>
+	</NcAppContent>
+</template>
+
+<script>
+import axios from '@nextcloud/axios'
+import { generateUrl } from '@nextcloud/router'
+import NcAppContent from '@nextcloud/vue/components/NcAppContent'
+import NcButton from '@nextcloud/vue/components/NcButton'
+
+export default {
+	name: 'App',
+
+	components: {
+		NcAppContent,
+		NcButton,
+	},
+
+	data() {
+		return {
+			conversations: [],
+			selectedAddress: null,
+			draftAddress: '',
+			draftBody: '',
+		}
+	},
+
+	computed: {
+		selectedConversation() {
+			return this.conversations.find((c) => c.address === this.selectedAddress) ?? null
+		},
+	},
+
+	mounted() {
+		this.loadConversations()
+	},
+
+	methods: {
+		latestBody(conversation) {
+			return conversation.messages[conversation.messages.length - 1].body
+		},
+
+		async loadConversations() {
+			const response = await axios.get(generateUrl('/apps/nct/inbox'))
+			this.conversations = response.data
+		},
+
+		async send() {
+			await axios.post(generateUrl('/apps/nct/messages'), {
+				address: this.draftAddress,
+				body: this.draftBody,
+			})
+			this.selectedAddress = this.draftAddress
+			this.draftBody = ''
+			await this.loadConversations()
+		},
+	},
+}
+</script>
+
+<style scoped>
+.nct {
+	display: flex;
+	height: 100%;
+}
+
+.nct__conversations {
+	width: 250px;
+	border-right: 1px solid var(--color-border);
+	overflow-y: auto;
+}
+
+.nct__conversations li {
+	padding: 8px 12px;
+	cursor: pointer;
+}
+
+.nct__conversation--active {
+	background-color: var(--color-background-hover);
+}
+
+.nct__preview {
+	color: var(--color-text-maxcontrast);
+	font-size: 0.9em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.nct__thread {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	padding: 12px;
+}
+
+.nct__messages {
+	flex: 1;
+	overflow-y: auto;
+}
+
+.nct__messages li {
+	margin: 4px 0;
+	padding: 6px 10px;
+	border-radius: 8px;
+	max-width: 60%;
+}
+
+.nct__message--in {
+	background-color: var(--color-background-dark);
+}
+
+.nct__message--out {
+	background-color: var(--color-primary-element-light);
+	margin-left: auto;
+}
+
+.nct__compose {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.nct__compose input {
+	flex: 1;
+}
+</style>

@@ -1,0 +1,6 @@
+/composer/
+/composer.phar
+/node_modules/
+/js/
+/.phpunit.result.cache
+/.local-creds.json

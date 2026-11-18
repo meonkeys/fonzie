@@ -14,4 +14,12 @@
     <dependencies>
         <nextcloud min-version="34" max-version="36"/>
     </dependencies>
+    <navigations>
+        <navigation>
+            <name>NCT</name>
+            <route>nct.page.index</route>
+            <icon>app.svg</icon>
+            <order>50</order>
+        </navigation>
+    </navigations>
 </info>

@@ -10,7 +10,12 @@ Receive and send SMS and MMS messages with your Android phone using Nextcloud.
 1. in SMSGate app
     1. touch "START SERVICE" so app will start capturing SMS messages
     1. toggle "Local server" on for easy local API access (⚠️ warning: **unencrypted**)
-1. add secrets to Nextcloud
+1. add secrets to Nextcloud:
+    ```
+    occ config:app:set nct gateway_url --value="http://<phone-ip>:8080"
+    occ config:app:set nct gateway_login --value="<login>"
+    occ config:app:set nct gateway_password --value="<password>"
+    ```
 1. install NCT on Nextcloud server
 
 ### Usage
@@ -20,21 +25,34 @@ Receive and send SMS and MMS messages with your Android phone using Nextcloud.
 
 ## Developer guide
 
-tbd - local build, code conventions, etc.
+Everything runs in Docker, no local PHP/Nextcloud/Node install needed.
+
+```
+make setup      # one-time: build images, composer install, npm ci (needs network)
+make test       # run phpunit
+make assets     # build the Vue UI (webpack)
+make dev-up     # start a throwaway Nextcloud instance at localhost:8080 (admin/admin)
+make dev-enable # enable the nct app in that instance
+make dev-down   # stop it
+```
+
+Then set the gateway secrets (see Setup above) and open `http://localhost:8080/apps/nct/`.
 
 ## To do
 
-- [ ] MVP: working example of receiving & sending texts through Nextcloud web ui, via phone
+- [x] MVP: working example of receiving & sending texts through Nextcloud web ui, via phone
     - [x] Android
         - [x] use [existing gateway app](https://github.com/capcom6/android-sms-gateway/)
             - [x] confirm project health/safety - looks ok
             - [x] choose: on-device API (local server). Don't use: sms-gate.app's server & FCS (public cloud server), self-hosted (private server)
         - [x] ~~new, android app (SMS/MMS/RCS looks complex)~~
-    - [ ] Nextcloud
-        - [ ] backend
-        - [ ] vue UI
-        - [ ] read (SMS/MMS/group) message
-        - [ ] send (SMS/MMS/group) message
+    - [x] Nextcloud
+        - [x] backend
+        - [x] vue UI
+        - [x] read SMS (no MMS/group yet)
+        - [x] send SMS (no MMS/group yet)
+- [ ] MMS support
+- [ ] group messages
 - [ ] normalize/smart-match phone numbers
 - [ ] gracefully 
 

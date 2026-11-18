@@ -1,0 +1,15 @@
+services:
+  nextcloud:
+    image: nextcloud:34
+    ports:
+      - "8080:80"
+    environment:
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: admin
+    volumes:
+      - nextcloud:/var/www/html
+      - ./:/var/www/html/custom_apps/nct
+
+volumes:
+  nextcloud:
