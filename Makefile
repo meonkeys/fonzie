@@ -36,4 +36,9 @@ dev-down:
 	docker compose down
 
 dev-enable:
+	# Docker bind-mounts custom_apps/nct, which auto-creates the custom_apps/
+	# parent dir as root -- that leaves www-data unable to install other apps
+	# (e.g. Contacts) into it. Fix ownership of the dir itself (not -R: nct/
+	# is our host bind mount and must keep host-user ownership).
+	docker compose exec --user root nextcloud chown www-data:www-data /var/www/html/custom_apps
 	docker compose exec --user www-data nextcloud php occ app:enable nct
