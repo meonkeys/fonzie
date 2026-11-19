@@ -1,4 +1,4 @@
-# 🫧 NCT - nextcloud text
+# 🫧 NCT - nextcloud texting
 
 View, receive, and send SMS and MMS messages with an existing Android phone+plan using Nextcloud.
 
