@@ -11,4 +11,11 @@ interface GatewayClient {
 
 	/** @return list<Message> incoming messages */
 	public function fetchMessages(): array;
+
+	/**
+	 * Tells the phone to push "sms:received" events to $callbackUrl.
+	 *
+	 * @return string the gateway-assigned webhook ID
+	 */
+	public function registerWebhook(string $callbackUrl): string;
 }

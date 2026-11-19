@@ -6,12 +6,13 @@ namespace OCA\Nct\Gateway;
 
 use AndroidSmsGateway\Client;
 use AndroidSmsGateway\Domain\MessageBuilder;
+use AndroidSmsGateway\Domain\Webhook;
+use AndroidSmsGateway\Enums\WebhookEvent;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Service\GatewayClient;
 use OCP\IAppConfig;
 use Override;
 use Psr\Http\Client\ClientExceptionInterface;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -23,13 +24,11 @@ final class SmsGatewayClient implements GatewayClient {
 	private const string APP_ID = 'nct';
 
 	private ?Client $client = null;
-	private readonly IncomingMessageMapper $mapper;
 
 	public function __construct(
 		private readonly IAppConfig $config,
-		LoggerInterface $logger,
+		private readonly IncomingMessageMapper $mapper,
 	) {
-		$this->mapper = new IncomingMessageMapper($logger);
 	}
 
 	#[Override]
@@ -53,6 +52,13 @@ final class SmsGatewayClient implements GatewayClient {
 		}
 
 		return $messages;
+	}
+
+	#[Override]
+	public function registerWebhook(string $callbackUrl): string {
+		$webhook = $this->client()->RegisterWebhook(new Webhook(WebhookEvent::SMS_RECEIVED(), $callbackUrl));
+
+		return $webhook->ID() ?? '';
 	}
 
 	private function client(): Client {

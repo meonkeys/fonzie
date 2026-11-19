@@ -14,6 +14,9 @@
     <dependencies>
         <nextcloud min-version="34" max-version="36"/>
     </dependencies>
+    <commands>
+        <command>OCA\Nct\Command\RegisterWebhook</command>
+    </commands>
     <navigations>
         <navigation>
             <name>NCT</name>

@@ -27,4 +27,9 @@ final class InMemoryGatewayClient implements GatewayClient {
 	public function fetchMessages(): array {
 		return $this->toFetch;
 	}
+
+	#[Override]
+	public function registerWebhook(string $callbackUrl): string {
+		return 'webhook-id';
+	}
 }
