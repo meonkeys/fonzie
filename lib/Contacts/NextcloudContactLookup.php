@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace OCA\Nct\Contacts;
 
 use OCA\Nct\Service\ContactLookup;
-use OCP\IAppConfig;
+use OCP\Config\IUserConfig;
+use OCP\IUserSession;
 use Override;
 
 final class NextcloudContactLookup implements ContactLookup {
@@ -15,7 +16,8 @@ final class NextcloudContactLookup implements ContactLookup {
 	private ?array $names = null;
 
 	public function __construct(
-		private readonly IAppConfig $config,
+		private readonly IUserConfig $userConfig,
+		private readonly IUserSession $userSession,
 	) {
 	}
 
@@ -25,15 +27,16 @@ final class NextcloudContactLookup implements ContactLookup {
 	}
 
 	/**
-	 * Reads the cache built by `occ nct:refresh-contacts` -- nothing here
-	 * talks to the contacts app directly, so this stays cheap no matter how
-	 * often or how many conversations a single request looks up.
+	 * Reads the cache built by `occ nct:refresh-contacts <user>` for the
+	 * current session user only -- contacts are personal, so one user must
+	 * never see names resolved from another user's address books.
 	 *
 	 * @return array<string, string>
 	 */
 	private function names(): array {
 		if ($this->names === null) {
-			$json = $this->config->getValueString(self::APP_ID, 'contact_names', '');
+			$uid = $this->userSession->getUser()?->getUID();
+			$json = $uid === null ? '' : $this->userConfig->getValueString($uid, self::APP_ID, 'contact_names', '', lazy: true);
 			$this->names = $json === '' ? [] : json_decode($json, true);
 		}
 

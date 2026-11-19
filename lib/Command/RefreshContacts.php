@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace OCA\Nct\Command;
 
 use OCA\Nct\Model\PhoneNumber;
+use OCP\Config\IUserConfig;
 use OCP\Contacts\IManager;
-use OCP\IAppConfig;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Override;
@@ -20,7 +20,7 @@ final class RefreshContacts extends Command {
 
 	public function __construct(
 		private readonly IManager $contactsManager,
-		private readonly IAppConfig $config,
+		private readonly IUserConfig $userConfig,
 		private readonly IUserManager $userManager,
 		private readonly IUserSession $userSession,
 	) {
@@ -63,8 +63,11 @@ final class RefreshContacts extends Command {
 			}
 		}
 
-		$this->config->setValueString(self::APP_ID, 'contact_names', json_encode($names));
-		$output->writeln('Cached ' . count($names) . ' phone number(s).');
+		// Per-user and lazy: this is personal data (another user must never
+		// see it), and non-lazy app/user config is preloaded into memory on
+		// every single request to the whole instance, not just nct's own.
+		$this->userConfig->setValueString($uid, self::APP_ID, 'contact_names', json_encode($names), lazy: true);
+		$output->writeln('Cached ' . count($names) . ' phone number(s) for ' . $uid . '.');
 
 		return 0;
 	}
