@@ -32,7 +32,14 @@ final class Application extends App implements IBootstrap {
 
 	public function boot(IBootContext $context): void {
 		$context->injectFn(function (IJobList $jobList): void {
-			$jobList->add(SyncInboxJob::class);
+			// IJobList::add() resets last_run/last_checked even when the job
+			// already exists -- calling it on every boot() (i.e. every
+			// request, including every cron.php tick) kept wiping our own
+			// job's "due" state right before the scheduler checked it, so it
+			// was perpetually reset and never actually ran. Only add it once.
+			if (!$jobList->has(SyncInboxJob::class, null)) {
+				$jobList->add(SyncInboxJob::class);
+			}
 		});
 	}
 }
