@@ -6,12 +6,12 @@ namespace OCA\Nct\Gateway;
 
 use AndroidSmsGateway\Client;
 use AndroidSmsGateway\Domain\MessageBuilder;
-use OCA\Nct\Model\Direction;
 use OCA\Nct\Model\Message;
-use OCA\Nct\Model\PhoneNumber;
 use OCA\Nct\Service\GatewayClient;
 use OCP\IAppConfig;
 use Override;
+use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -23,14 +23,23 @@ final class SmsGatewayClient implements GatewayClient {
 	private const string APP_ID = 'nct';
 
 	private ?Client $client = null;
+	private readonly IncomingMessageMapper $mapper;
 
 	public function __construct(
 		private readonly IAppConfig $config,
+		LoggerInterface $logger,
 	) {
+		$this->mapper = new IncomingMessageMapper($logger);
 	}
 
 	#[Override]
 	public function send(string $address, string $body): void {
+		try {
+			$this->client()->HealthCheck();
+		} catch (ClientExceptionInterface $e) {
+			throw new RuntimeException('SMSGate is unreachable', 0, $e);
+		}
+
 		$message = (new MessageBuilder($body, [$address]))->build();
 		$this->client()->SendMessage($message);
 	}
@@ -38,17 +47,12 @@ final class SmsGatewayClient implements GatewayClient {
 	/** @return list<Message> */
 	#[Override]
 	public function fetchMessages(): array {
-		return array_values(array_map(
-			function ($incoming): Message {
-				$sentAt = strtotime($incoming->CreatedAt());
-				if ($sentAt === false) {
-					throw new RuntimeException("Gateway sent an unparseable date: {$incoming->CreatedAt()}");
-				}
+		$messages = [];
+		foreach ($this->client()->ListInboxMessages() as $incoming) {
+			$messages[] = $this->mapper->toMessage($incoming);
+		}
 
-				return new Message(PhoneNumber::normalize($incoming->Sender()), $incoming->ContentPreview(), Direction::Incoming, $sentAt);
-			},
-			$this->client()->ListInboxMessages(),
-		));
+		return $messages;
 	}
 
 	private function client(): Client {

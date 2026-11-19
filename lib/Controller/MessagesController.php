@@ -11,6 +11,7 @@ use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
+use RuntimeException;
 
 final class MessagesController extends Controller {
 	public function __construct(
@@ -28,6 +29,10 @@ final class MessagesController extends Controller {
 			return new DataResponse(['error' => 'address and body are required'], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new DataResponse($this->service->sendMessage($address, $body));
+		try {
+			return new DataResponse($this->service->sendMessage($address, $body));
+		} catch (RuntimeException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
 	}
 }

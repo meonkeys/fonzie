@@ -35,13 +35,15 @@ final class MessageServiceTest extends TestCase {
 		$this->assertSame([['address' => '+15551234567', 'body' => 'hi']], $gateway->sent);
 	}
 
-	public function testListingGroupsWhatTheRepositoryHolds(): void {
+	public function testListingGroupsWhatTheRepositoryHoldsWithoutTouchingTheGateway(): void {
 		$repository = new InMemoryMessageRepository();
 		$repository->messages = [
 			new Message('+15551234567', 'hi', Direction::Incoming, 100),
 			new Message('+15551234567', 'hello', Direction::Outgoing, 200),
 		];
-		$service = new MessageService($repository, new InMemoryGatewayClient());
+		$gateway = new InMemoryGatewayClient();
+		$gateway->toFetch = [new Message('+19999999999', 'should not appear', Direction::Incoming, 999)];
+		$service = new MessageService($repository, $gateway);
 
 		$conversations = $service->listConversations();
 
@@ -50,20 +52,19 @@ final class MessageServiceTest extends TestCase {
 		$this->assertCount(2, $conversations[0]->messages);
 	}
 
-	public function testListingPullsNewMessagesFromTheGatewayAndPersistsThem(): void {
+	public function testSyncingPullsNewMessagesFromTheGatewayAndPersistsThem(): void {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();
 		$gateway->toFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 300)];
 		$service = new MessageService($repository, $gateway);
 
-		$conversations = $service->listConversations();
+		$synced = $service->syncInbox();
 
+		$this->assertSame(1, $synced);
 		$this->assertSame($gateway->toFetch, $repository->messages);
-		$this->assertCount(1, $conversations);
-		$this->assertSame('incoming', $conversations[0]->latest()->body);
 	}
 
-	public function testListingDoesNotDuplicateMessagesAlreadyKnown(): void {
+	public function testSyncingDoesNotDuplicateMessagesAlreadyKnown(): void {
 		$repository = new InMemoryMessageRepository();
 		$known = new Message('+15551234567', 'already here', Direction::Incoming, 300);
 		$repository->messages = [$known];
@@ -71,7 +72,29 @@ final class MessageServiceTest extends TestCase {
 		$gateway->toFetch = [$known];
 		$service = new MessageService($repository, $gateway);
 
-		$service->listConversations();
+		$synced = $service->syncInbox();
+
+		$this->assertSame(0, $synced);
+		$this->assertSame([$known], $repository->messages);
+	}
+
+	public function testReceivingANewMessagePersistsIt(): void {
+		$repository = new InMemoryMessageRepository();
+		$service = new MessageService($repository, new InMemoryGatewayClient());
+		$message = new Message('+15551234567', 'pushed via webhook', Direction::Incoming, 400);
+
+		$service->receiveMessage($message);
+
+		$this->assertSame([$message], $repository->messages);
+	}
+
+	public function testReceivingAnAlreadyKnownMessageDoesNotDuplicateIt(): void {
+		$repository = new InMemoryMessageRepository();
+		$known = new Message('+15551234567', 'already here', Direction::Incoming, 300);
+		$repository->messages = [$known];
+		$service = new MessageService($repository, new InMemoryGatewayClient());
+
+		$service->receiveMessage($known);
 
 		$this->assertSame([$known], $repository->messages);
 	}

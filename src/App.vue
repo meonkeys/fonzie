@@ -31,6 +31,10 @@
 					Select a conversation, or start a new one below.
 				</p>
 
+				<p v-if="sendError" class="nct__error">
+					{{ sendError }}
+				</p>
+
 				<form class="nct__compose" @submit.prevent="send">
 					<input v-model="draftAddress" placeholder="Phone number" required>
 					<input v-model="draftBody" placeholder="Message" required>
@@ -67,6 +71,7 @@ export default {
 			draftAddress: '',
 			draftBody: '',
 			loading: true,
+			sendError: null,
 		}
 	},
 
@@ -100,10 +105,16 @@ export default {
 		},
 
 		async send() {
-			await axios.post(generateUrl('/apps/nct/messages'), {
-				address: this.draftAddress,
-				body: this.draftBody,
-			})
+			this.sendError = null
+			try {
+				await axios.post(generateUrl('/apps/nct/messages'), {
+					address: this.draftAddress,
+					body: this.draftBody,
+				})
+			} catch (e) {
+				this.sendError = e.response?.data?.error ?? 'Failed to send message'
+				return
+			}
 			this.selectedAddress = this.draftAddress
 			this.draftBody = ''
 			await this.loadConversations()
@@ -168,6 +179,10 @@ export default {
 .nct__message--out {
 	background-color: var(--color-primary-element-light);
 	margin-left: auto;
+}
+
+.nct__error {
+	color: var(--color-error-text);
 }
 
 .nct__compose {
