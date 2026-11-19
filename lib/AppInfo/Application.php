@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Nct\AppInfo;
 
+use OCA\Nct\BackgroundJob\SyncInboxJob;
 use OCA\Nct\Contacts\NextcloudContactLookup;
 use OCA\Nct\Db\MessageMapper;
 use OCA\Nct\Gateway\SmsGatewayClient;
@@ -14,6 +15,7 @@ use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\BackgroundJob\IJobList;
 
 final class Application extends App implements IBootstrap {
 	public const string APP_ID = 'nct';
@@ -29,5 +31,8 @@ final class Application extends App implements IBootstrap {
 	}
 
 	public function boot(IBootContext $context): void {
+		$context->injectFn(function (IJobList $jobList): void {
+			$jobList->add(SyncInboxJob::class);
+		});
 	}
 }
