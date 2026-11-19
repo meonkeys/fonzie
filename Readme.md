@@ -34,6 +34,11 @@ Incoming messages arrive two ways, both on by default:
     ```
     SMSGate only allows plain HTTP webhook delivery to the phone's own `127.0.0.1`; anywhere else (i.e. your actual Nextcloud server) requires HTTPS with a certificate the phone trusts. If that's not set up, skip this step -- the background job still covers you, just with up to a ~1 minute delay instead of real-time.
 
+Conversations are labelled with a contact name if one matches, via a cache you refresh on demand (it won't pick up contact changes on its own):
+```
+occ nct:refresh-contacts <your-nextcloud-username>
+```
+
 ### Usage
 
 Open `https://nextcloud-server/apps/nct/`.
