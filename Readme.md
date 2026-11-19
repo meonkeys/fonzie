@@ -26,7 +26,7 @@ Use NCT only on a private/secure network.
 1. install NCT on Nextcloud server
 
 Incoming messages arrive two ways, both on by default:
-- a background job polls the gateway roughly once a minute. This needs Nextcloud's background jobs set to **cron** mode with something actually invoking `cron.php` on a schedule (`occ background:cron`, plus a system/container cron entry -- see `cron` service in `docker-compose.yml` for the pattern). The default **ajax** mode only fires opportunistically from browser page loads and won't run it reliably.
+- a background job polls the gateway periodically. Only reliable with "cron" method.
 - (optional, for real-time delivery) a webhook the gateway calls directly:
     ```
     occ config:app:set --sensitive nct webhook_signing_key --value="<SMSGate app: Settings > Webhooks > Signing Key>"
