@@ -73,7 +73,7 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
 
 ## To do
 
-- [ ] do we actually need `use RuntimeException`? I thought that was predefined
+- [ ] we're catching `RuntimeException`... can we catch something more safe/specific?
 - [ ] investigate `npm warn EBADENGINE` warnings during `npm clean-install`
 - [ ] investigate `QueryException` errors in nextcloud log (`Could not resolve OCA\Nct\Service\ContactLookup! Class can not be instantiated`)
 - [x] show new messages received [as they arrive](https://docs.sms-gate.app/getting-started/webhooks/) -- background job (always) + webhook (needs HTTPS to your Nextcloud server) push new messages in; frontend polls every 15s
