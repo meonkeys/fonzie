@@ -21,7 +21,13 @@ final class NextcloudContactLookup implements ContactLookup {
 			return null;
 		}
 
-		foreach ($this->contactsManager->search($address, ['TEL']) as $contact) {
+		// An empty pattern makes Nextcloud's contacts backend skip its own
+		// substring match and return every contact with a TEL property
+		// instead -- its match is a literal substring against however the
+		// number happens to be formatted (dashes, spaces, parens and all),
+		// so searching with our stripped-digits $address would almost never
+		// hit. We do the real matching below via PhoneNumber::normalize().
+		foreach ($this->contactsManager->search('', ['TEL']) as $contact) {
 			foreach ($contact['TEL'] ?? [] as $tel) {
 				if (PhoneNumber::normalize($tel) === $address) {
 					return $contact['FN'] ?? null;
