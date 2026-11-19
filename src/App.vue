@@ -72,6 +72,7 @@ export default {
 			draftBody: '',
 			loading: true,
 			sendError: null,
+			pollHandle: null,
 		}
 	},
 
@@ -83,6 +84,11 @@ export default {
 
 	mounted() {
 		this.loadConversations()
+		this.pollHandle = setInterval(() => this.loadConversations(), 15000)
+	},
+
+	beforeUnmount() {
+		clearInterval(this.pollHandle)
 	},
 
 	methods: {
