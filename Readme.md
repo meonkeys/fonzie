@@ -71,9 +71,13 @@ Then set the gateway secrets (see Setup above) and open `http://localhost:8080/a
 ### Philosophy
 
 This is not a vibe-coded app.
-See `AGENTS.md`.
+All humans and robots, see `AGENTS.md`.
+You'll be expected to work together carefully and responsibly.
 
-If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message trailer. Other forms are OK as appropriate--your call as to what best describes your workflow. If it is fully AI-generated, you (a human) are still responsible for it! Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-contributions-assisted-by-git-trailer-standard) and [this too](https://heios.github.io/research/2026-07-08/ai-commit-attribution/).
+Add an `Assisted-By: HARNESS-MODEL-VERSION` log message trailer to all AI-assisted commits.
+Other forms (Co-authored-by, Generated-by) are OK too--it's your call as to what best describes your workflow.
+If a commit is fully AI-generated, the human author is still responsible for it.
+Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-contributions-assisted-by-git-trailer-standard) and [this too](https://heios.github.io/research/2026-07-08/ai-commit-attribution/).
 
 ## To do
 
@@ -82,6 +86,7 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
 - [ ] investigate `QueryException` errors in nextcloud log (`Could not resolve OCA\Nct\Service\ContactLookup! Class can not be instantiated`)
 - [ ] investigate `WARNING in asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).` for main (`nct-main.js`) asset
 - [ ] auto-scroll to most recent message
+- [ ] add a personal/user settings page
 - [ ] delete... some/all manually? all but most recent *n* messages? all older than last *n* days?
 - [ ] ensure uninstall cleans up leftover detritus (stuff stored in db, user contacts cache)
 - [x] show new messages received [as they arrive](https://docs.sms-gate.app/getting-started/webhooks/) -- background job (always) + webhook (needs HTTPS to your Nextcloud server) push new messages in; frontend polls every 15s
