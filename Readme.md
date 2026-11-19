@@ -25,6 +25,15 @@ Use NCT only on a private/secure network.
     ```
 1. install NCT on Nextcloud server
 
+Incoming messages arrive two ways, both on by default:
+- a background job polls the gateway roughly once a minute (actual frequency depends on how Nextcloud's own cron is triggered)
+- (optional, for real-time delivery) a webhook the gateway calls directly:
+    ```
+    occ config:app:set --sensitive nct webhook_signing_key --value="<SMSGate app: Settings > Webhooks > Signing Key>"
+    occ nct:register-webhook
+    ```
+    SMSGate only allows plain HTTP webhook delivery to the phone's own `127.0.0.1`; anywhere else (i.e. your actual Nextcloud server) requires HTTPS with a certificate the phone trusts. If that's not set up, skip this step -- the background job still covers you, just with up to a ~1 minute delay instead of real-time.
+
 ### Usage
 
 Open `https://nextcloud-server/apps/nct/`.
@@ -62,7 +71,7 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
 - [ ] do we actually need `use RuntimeException`? I thought that was predefined
 - [ ] investigate `npm warn EBADENGINE` warnings during `npm clean-install`
 - [ ] investigate `QueryException` errors in nextcloud log (`Could not resolve OCA\Nct\Service\ContactLookup! Class can not be instantiated`)
-- [ ] show new messages received [as they arrive](https://docs.sms-gate.app/getting-started/webhooks/)
+- [x] show new messages received [as they arrive](https://docs.sms-gate.app/getting-started/webhooks/) -- background job (always) + webhook (needs HTTPS to your Nextcloud server) push new messages in; frontend polls every 15s
 - [ ] show dates/times
     - [ ] each day: centered, e.g. "Monday, Nov 9 • 6:13 PM"
     - [ ] each message: timestamp in lower-right of message bubble, e.g. "6:13 PM"
