@@ -17,6 +17,7 @@
     <commands>
         <command>OCA\Nct\Command\RegisterWebhook</command>
         <command>OCA\Nct\Command\RefreshContacts</command>
+        <command>OCA\Nct\Command\InspectContactsCache</command>
     </commands>
     <navigations>
         <navigation>

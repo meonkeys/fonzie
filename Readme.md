@@ -36,7 +36,11 @@ Incoming messages arrive two ways, both on by default:
 
 Conversations are labelled with a contact name if one matches, via a cache you refresh on demand (it won't pick up contact changes on its own):
 ```
-occ nct:refresh-contacts <your-nextcloud-username>
+occ nct:refresh-contacts <nextcloud-username>
+```
+To check what's actually cached (the value is lazy-loaded, so `occ config:app:get`/`user:setting` can't see it):
+```
+occ nct:inspect-contacts-cache <nextcloud-username>
 ```
 
 ### Usage
