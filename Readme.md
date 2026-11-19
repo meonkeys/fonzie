@@ -80,6 +80,10 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
 - [ ] we're catching `RuntimeException`... can we catch something more safe/specific?
 - [ ] investigate `npm warn EBADENGINE` warnings during `npm clean-install`
 - [ ] investigate `QueryException` errors in nextcloud log (`Could not resolve OCA\Nct\Service\ContactLookup! Class can not be instantiated`)
+- [ ] investigate `WARNING in asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).` for main (`nct-main.js`) asset
+- [ ] auto-scroll to most recent message
+- [ ] delete... some/all manually? all but most recent *n* messages? all older than last *n* days?
+- [ ] ensure uninstall cleans up leftover detritus (stuff stored in db, user contacts cache)
 - [x] show new messages received [as they arrive](https://docs.sms-gate.app/getting-started/webhooks/) -- background job (always) + webhook (needs HTTPS to your Nextcloud server) push new messages in; frontend polls every 15s
 - [ ] show dates/times
     - [ ] each day: centered, e.g. "Monday, Nov 9 • 6:13 PM"
@@ -91,6 +95,7 @@ If/when using AI, add an `Assisted-By: HARNESS-MODEL-VERSION` commit log message
 - [ ] group text support
 - [ ] understand every line of code
 - [ ] review [tutorials/best practices](https://nextcloud.com/developer/#tutorials)
+- [ ] add /inbox/refresh (e.g. sync last *n* messages from android storage to SMSGate's /inbox -- maybe app was offline for a while)
 - [ ] support other SMSGate modes of operation? e.g. [their cloud](https://docs.sms-gate.app/getting-started/public-cloud-server/), [self-hosted](https://docs.sms-gate.app/getting-started/private-server/)
 - [x] mark secrets as sensitive in nextcloud app config
 - [x] MVP: nextcloud app, db, works w/gateway running on phone
