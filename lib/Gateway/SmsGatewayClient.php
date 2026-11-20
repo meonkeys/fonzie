@@ -12,7 +12,7 @@ use OCA\Nct\Model\Message;
 use OCA\Nct\Service\GatewayClient;
 use OCP\IAppConfig;
 use Override;
-use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Client\NetworkExceptionInterface;
 use RuntimeException;
 
 /**
@@ -37,7 +37,7 @@ final class SmsGatewayClient implements GatewayClient {
 
 		try {
 			$this->client()->SendMessage($message);
-		} catch (ClientExceptionInterface $e) {
+		} catch (NetworkExceptionInterface $e) {
 			throw new RuntimeException('SMSGate is unreachable', 0, $e);
 		}
 	}
