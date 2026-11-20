@@ -33,14 +33,13 @@ final class SmsGatewayClient implements GatewayClient {
 
 	#[Override]
 	public function send(string $address, string $body): void {
+		$message = (new MessageBuilder($body, [$address]))->build();
+
 		try {
-			$this->client()->HealthCheck();
+			$this->client()->SendMessage($message);
 		} catch (ClientExceptionInterface $e) {
 			throw new RuntimeException('SMSGate is unreachable', 0, $e);
 		}
-
-		$message = (new MessageBuilder($body, [$address]))->build();
-		$this->client()->SendMessage($message);
 	}
 
 	/** @return list<Message> */
