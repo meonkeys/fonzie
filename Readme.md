@@ -81,6 +81,11 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 
 ## To do
 
+- [ ] improve UI. make it more like Files/etc. w/rounded main content area and collapsible left nav
+- [ ] add buttons/menus in lower left, like Files/etc.
+- [ ] move phone number field somewhere (left nav?) and auto-complete to names/numbers in contacts
+- [ ] nextcloud notifications for new messages
+- [ ] expand text composition box (on the fly?) so user can see entire message they are writing
 - [ ] we're catching `RuntimeException`... can we catch something more safe/specific?
 - [ ] add a personal/user settings page
 - [ ] delete... some/all manually? all but most recent *n* messages? all older than last *n* days?
