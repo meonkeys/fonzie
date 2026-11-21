@@ -17,12 +17,15 @@
 
 			<section class="nct__thread">
 				<ul v-if="selectedConversation" ref="messages" class="nct__messages">
-					<li
-						v-for="(message, index) in selectedConversation.messages"
-						:key="index"
-						:class="'nct__message--' + message.direction">
-						{{ message.body }}
-					</li>
+					<template v-for="(message, index) in selectedConversation.messages" :key="index">
+						<li v-if="isNewDay(selectedConversation.messages, index)" class="nct__day-separator">
+							{{ formatDaySeparator(message.sentAt) }}
+						</li>
+						<li :class="'nct__message--' + message.direction">
+							<span class="nct__message-body">{{ message.body }}</span>
+							<span class="nct__message-time">{{ formatTime(message.sentAt) }}</span>
+						</li>
+					</template>
 				</ul>
 				<p v-else-if="loading">
 					Loading…
@@ -94,6 +97,24 @@ export default {
 	methods: {
 		latestBody(conversation) {
 			return conversation.messages[conversation.messages.length - 1].body
+		},
+
+		isNewDay(messages, index) {
+			if (index === 0) {
+				return true
+			}
+			const previousDay = new Date(messages[index - 1].sentAt * 1000).toDateString()
+			const currentDay = new Date(messages[index].sentAt * 1000).toDateString()
+			return previousDay !== currentDay
+		},
+
+		formatDaySeparator(sentAt) {
+			const date = new Date(sentAt * 1000)
+			return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+		},
+
+		formatTime(sentAt) {
+			return new Date(sentAt * 1000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 		},
 
 		selectConversation(address) {
@@ -186,6 +207,23 @@ export default {
 	padding: 6px 10px;
 	border-radius: 8px;
 	max-width: 60%;
+}
+
+.nct__messages .nct__day-separator {
+	max-width: none;
+	width: 100%;
+	text-align: center;
+	color: var(--color-text-maxcontrast);
+	font-size: 0.85em;
+	margin-top: 16px;
+}
+
+.nct__message-time {
+	display: block;
+	text-align: right;
+	font-size: 0.75em;
+	color: var(--color-text-maxcontrast);
+	margin-top: 2px;
 }
 
 .nct__message--in {

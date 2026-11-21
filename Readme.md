@@ -86,9 +86,9 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 - [ ] add a personal/user settings page
 - [ ] delete... some/all manually? all but most recent *n* messages? all older than last *n* days?
 - [ ] ensure uninstall cleans up leftover detritus (stuff stored in db, user contacts cache)
-- [ ] show dates/times
-    - [ ] each day: centered, e.g. "Monday, Nov 9 • 6:13 PM"
-    - [ ] each message: timestamp in lower-right of message bubble, e.g. "6:13 PM"
+- [x] show dates/times
+    - [x] each day: centered, e.g. "Mon, Nov 9"
+    - [x] each message: timestamp in lower-right of message bubble, e.g. "6:13 PM"
 - [ ] display sent message status (delivered/read, if/as available)
     - [x] note: requires 2-way access between nextcloud server and phone
     - [ ] check marks in lower-right, right of message timestamp
