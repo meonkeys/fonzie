@@ -37,4 +37,15 @@ final class InboxController extends Controller {
 
 		return new DataResponse($conversations);
 	}
+
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/contacts')]
+	public function contacts(): DataResponse {
+		$contacts = [];
+		foreach ($this->contacts->all() as $address => $name) {
+			$contacts[] = ['address' => $address, 'name' => $name];
+		}
+
+		return new DataResponse($contacts);
+	}
 }

@@ -26,6 +26,11 @@ final class NextcloudContactLookup implements ContactLookup {
 		return $this->names()[$address] ?? null;
 	}
 
+	#[Override]
+	public function all(): array {
+		return $this->names();
+	}
+
 	/**
 	 * Reads the cache built by `occ nct:refresh-contacts <user>` for the
 	 * current session user only -- contacts are personal, so one user must

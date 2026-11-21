@@ -9,4 +9,9 @@ interface ContactLookup {
 	 * @param string $address normalized, e.g. +999999999999
 	 */
 	public function nameFor(string $address): ?string;
+
+	/**
+	 * @return array<string, string> normalized address => contact name
+	 */
+	public function all(): array;
 }

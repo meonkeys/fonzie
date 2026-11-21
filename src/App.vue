@@ -3,6 +3,24 @@
 	<NcAppContent>
 		<div class="nct">
 			<aside class="nct__conversations">
+				<div class="nct__new">
+					<input
+						v-model="newQuery"
+						placeholder="New message to…"
+						@focus="showSuggestions = true"
+						@keydown.enter.prevent="startTypedConversation"
+						@keydown.escape="showSuggestions = false">
+					<ul v-if="showSuggestions && suggestions.length" class="nct__suggestions">
+						<li
+							v-for="suggestion in suggestions"
+							:key="suggestion.address"
+							@mousedown.prevent="selectConversation(suggestion.address)">
+							<strong>{{ suggestion.name ?? suggestion.address }}</strong>
+							<span v-if="suggestion.name" class="nct__suggestion-address">{{ suggestion.address }}</span>
+						</li>
+					</ul>
+				</div>
+
 				<ul>
 					<li
 						v-for="conversation in conversations"
@@ -31,16 +49,22 @@
 					Loading…
 				</p>
 				<p v-else>
-					Select a conversation, or start a new one below.
+					Select a conversation, or start one using "New" above.
 				</p>
 
 				<p v-if="sendError" class="nct__error">
 					{{ sendError }}
 				</p>
 
-				<form class="nct__compose" @submit.prevent="send">
-					<input v-model="draftAddress" placeholder="Phone number" required>
-					<input v-model="draftBody" placeholder="Message" required>
+				<form v-if="selectedAddress" class="nct__compose" @submit.prevent="send">
+					<textarea
+						ref="body"
+						v-model="draftBody"
+						placeholder="Message"
+						rows="1"
+						required
+						@keydown.enter.exact.prevent="send"
+						@input="growBody" />
 					<NcButton type="submit">
 						Send
 					</NcButton>
@@ -70,8 +94,10 @@ export default {
 	data() {
 		return {
 			conversations: [],
+			contacts: [],
 			selectedAddress: null,
-			draftAddress: '',
+			newQuery: '',
+			showSuggestions: false,
 			draftBody: '',
 			loading: true,
 			sendError: null,
@@ -81,12 +107,39 @@ export default {
 
 	computed: {
 		selectedConversation() {
-			return this.conversations.find((c) => c.address === this.selectedAddress) ?? null
+			const existing = this.conversations.find((c) => c.address === this.selectedAddress)
+			if (existing) {
+				return existing
+			}
+			if (this.selectedAddress === null) {
+				return null
+			}
+			return { address: this.selectedAddress, name: this.nameFor(this.selectedAddress), messages: [] }
+		},
+
+		suggestions() {
+			const query = this.newQuery.trim().toLowerCase()
+			if (query === '') {
+				return []
+			}
+
+			const byAddress = new Map()
+			for (const contact of this.contacts) {
+				byAddress.set(contact.address, contact)
+			}
+			for (const conversation of this.conversations) {
+				byAddress.set(conversation.address, { address: conversation.address, name: conversation.name })
+			}
+
+			return [...byAddress.values()]
+				.filter((c) => (c.name ?? '').toLowerCase().includes(query) || c.address.toLowerCase().includes(query))
+				.slice(0, 8)
 		},
 	},
 
 	mounted() {
 		this.loadConversations()
+		this.loadContacts()
 		this.pollHandle = setInterval(() => this.loadConversations(), 15000)
 	},
 
@@ -117,10 +170,25 @@ export default {
 			return new Date(sentAt * 1000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 		},
 
+		nameFor(address) {
+			return this.conversations.find((c) => c.address === address)?.name
+				?? this.contacts.find((c) => c.address === address)?.name
+				?? null
+		},
+
 		selectConversation(address) {
 			this.selectedAddress = address
-			this.draftAddress = address
+			this.newQuery = ''
+			this.showSuggestions = false
 			this.scrollToBottom()
+		},
+
+		startTypedConversation() {
+			const address = this.newQuery.trim()
+			if (address === '') {
+				return
+			}
+			this.selectConversation(address)
 		},
 
 		scrollToBottom() {
@@ -132,6 +200,14 @@ export default {
 			})
 		},
 
+		growBody() {
+			const el = this.$refs.body
+			if (el) {
+				el.style.height = 'auto'
+				el.style.height = `${el.scrollHeight}px`
+			}
+		},
+
 		async loadConversations() {
 			const response = await axios.get(generateUrl('/apps/nct/inbox'))
 			this.conversations = response.data
@@ -141,19 +217,24 @@ export default {
 			this.loading = false
 		},
 
+		async loadContacts() {
+			const response = await axios.get(generateUrl('/apps/nct/contacts'))
+			this.contacts = response.data
+		},
+
 		async send() {
 			this.sendError = null
 			try {
 				await axios.post(generateUrl('/apps/nct/messages'), {
-					address: this.draftAddress,
+					address: this.selectedAddress,
 					body: this.draftBody,
 				})
 			} catch (e) {
 				this.sendError = e.response?.data?.error ?? 'Failed to send message'
 				return
 			}
-			this.selectedAddress = this.draftAddress
 			this.draftBody = ''
+			this.$nextTick(() => this.growBody())
 			await this.loadConversations()
 		},
 	},
@@ -172,7 +253,46 @@ export default {
 	overflow-y: auto;
 }
 
-.nct__conversations li {
+.nct__new {
+	position: relative;
+	padding: 8px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.nct__new input {
+	width: 100%;
+}
+
+.nct__suggestions {
+	position: absolute;
+	left: 8px;
+	right: 8px;
+	top: 100%;
+	z-index: 1;
+	background-color: var(--color-main-background);
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
+	box-shadow: 0 2px 8px var(--color-box-shadow);
+	max-height: 300px;
+	overflow-y: auto;
+}
+
+.nct__suggestions li {
+	padding: 8px 12px;
+	cursor: pointer;
+}
+
+.nct__suggestions li:hover {
+	background-color: var(--color-background-hover);
+}
+
+.nct__suggestion-address {
+	color: var(--color-text-maxcontrast);
+	font-size: 0.9em;
+	margin-left: 6px;
+}
+
+.nct__conversations > ul li {
 	padding: 8px 12px;
 	cursor: pointer;
 }
@@ -241,11 +361,17 @@ export default {
 
 .nct__compose {
 	display: flex;
+	align-items: flex-end;
 	gap: 8px;
 	margin-top: 12px;
 }
 
-.nct__compose input {
+.nct__compose textarea {
 	flex: 1;
+	resize: none;
+	max-height: 200px;
+	overflow-y: auto;
+	line-height: 1.4;
+	padding: 6px 10px;
 }
 </style>
