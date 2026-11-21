@@ -82,15 +82,9 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 ## To do
 
 - [ ] we're catching `RuntimeException`... can we catch something more safe/specific?
-- [x] investigate `WARNING in asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).` for main (`nct-main.js`) asset -- seen when running `make assets`
-    - cause: `webpack --json` module stats show the overage isn't our own code -- NcContent/NcAppContent alone pull in vue-router, @vueuse/core, dompurify, and splitpanes transitively just for Nextcloud's standard app chrome
-    - fix: raised webpack's `performance` budget (244 KiB is a generic multi-page-site default) to match this single-entry, long-term-cached bundle instead of chasing an unactionable warning
 - [ ] add a personal/user settings page
 - [ ] delete... some/all manually? all but most recent *n* messages? all older than last *n* days?
 - [ ] ensure uninstall cleans up leftover detritus (stuff stored in db, user contacts cache)
-- [x] show dates/times
-    - [x] each day: centered, e.g. "Mon, Nov 9"
-    - [x] each message: timestamp in lower-right of message bubble, e.g. "6:13 PM"
 - [ ] display sent message status (delivered/read, if/as available)
     - [x] note: requires 2-way access between nextcloud server and phone
     - [ ] check marks in lower-right, right of message timestamp
@@ -100,15 +94,6 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 - [ ] review [tutorials/best practices](https://nextcloud.com/developer/#tutorials)
 - [ ] add /inbox/refresh (e.g. sync last *n* messages from android storage to SMSGate's /inbox -- maybe app was offline for a while)
 - [ ] support other SMSGate modes of operation? e.g. [their cloud](https://docs.sms-gate.app/getting-started/public-cloud-server/), [self-hosted](https://docs.sms-gate.app/getting-started/private-server/)
-- [x] auto-scroll to most recent message
-- [x] investigate `QueryException` errors in nextcloud log (`Could not resolve OCA\Nct\Service\ContactLookup! Class can not be instantiated`)
-- [x] investigate `npm warn EBADENGINE` warnings during `npm clean-install`
-- [x] show new messages received [as they arrive](https://docs.sms-gate.app/getting-started/webhooks/) -- background job (always) + webhook (needs HTTPS to your Nextcloud server) push new messages in; frontend polls every 15s
-- [x] mark secrets as sensitive in nextcloud app config
-- [x] MVP: nextcloud app, db, works w/gateway running on phone
-- [x] implement send message
-- [x] normalize/smart-match phone numbers
-- [x] match phone numbers with nextcloud contacts
 
 ## Copyright and license
 
