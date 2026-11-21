@@ -16,7 +16,7 @@
 			</aside>
 
 			<section class="nct__thread">
-				<ul v-if="selectedConversation" class="nct__messages">
+				<ul v-if="selectedConversation" ref="messages" class="nct__messages">
 					<li
 						v-for="(message, index) in selectedConversation.messages"
 						:key="index"
@@ -99,6 +99,16 @@ export default {
 		selectConversation(address) {
 			this.selectedAddress = address
 			this.draftAddress = address
+			this.scrollToBottom()
+		},
+
+		scrollToBottom() {
+			this.$nextTick(() => {
+				const el = this.$refs.messages
+				if (el) {
+					el.scrollTop = el.scrollHeight
+				}
+			})
 		},
 
 		async loadConversations() {
