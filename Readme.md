@@ -82,7 +82,6 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 ## To do
 
 - [ ] we're catching `RuntimeException`... can we catch something more safe/specific?
-- [ ] investigate `npm warn EBADENGINE` warnings during `npm clean-install`
 - [ ] investigate `QueryException` errors in nextcloud log (`Could not resolve OCA\Nct\Service\ContactLookup! Class can not be instantiated`)
 - [ ] investigate `WARNING in asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).` for main (`nct-main.js`) asset
 - [ ] auto-scroll to most recent message
@@ -102,6 +101,7 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 - [ ] review [tutorials/best practices](https://nextcloud.com/developer/#tutorials)
 - [ ] add /inbox/refresh (e.g. sync last *n* messages from android storage to SMSGate's /inbox -- maybe app was offline for a while)
 - [ ] support other SMSGate modes of operation? e.g. [their cloud](https://docs.sms-gate.app/getting-started/public-cloud-server/), [self-hosted](https://docs.sms-gate.app/getting-started/private-server/)
+- [x] investigate `npm warn EBADENGINE` warnings during `npm clean-install`
 - [x] mark secrets as sensitive in nextcloud app config
 - [x] MVP: nextcloud app, db, works w/gateway running on phone
 - [x] implement send message
