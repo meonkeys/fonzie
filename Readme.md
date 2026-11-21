@@ -82,7 +82,7 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 ## To do
 
 - [ ] we're catching `RuntimeException`... can we catch something more safe/specific?
-- [ ] investigate `WARNING in asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).` for main (`nct-main.js`) asset
+- [ ] investigate `WARNING in asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).` for main (`nct-main.js`) asset -- seen when running `make assets`
 - [ ] add a personal/user settings page
 - [ ] delete... some/all manually? all but most recent *n* messages? all older than last *n* days?
 - [ ] ensure uninstall cleans up leftover detritus (stuff stored in db, user contacts cache)
