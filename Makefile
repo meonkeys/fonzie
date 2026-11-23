@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Adam Monsen <haircut@gmail.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # The gold standard: if `make test` passes on your machine, the build is good.
 # `make setup` needs the network once (docker pulls + composer/npm installs);
 # after that, everything runs offline.
