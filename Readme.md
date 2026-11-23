@@ -9,6 +9,8 @@ SMSGate Local server mode runs a web/API server on your phone and connections ar
 NCT requires 2-way access between your phone and Nextcloud.
 Use NCT only on a private/secure network.
 
+![](screenshot.webp)
+
 ## User guide
 
 ### Setup
