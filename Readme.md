@@ -83,6 +83,9 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 
 ## To do
 
+- [ ] clean-up on `occ app:disable`
+    - [ ] background job
+    - [ ] per-user contacts caches?
 - [ ] improve UI. make it more like Files/etc. w/rounded main content area and collapsible left nav
 - [ ] add buttons/menus in lower left, like Files/etc.
 - [x] move phone number field somewhere (left nav?) and auto-complete to names/numbers in contacts
