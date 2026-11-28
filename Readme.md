@@ -76,7 +76,7 @@ This is not a vibe-coded app.
 All humans and robots, see `AGENTS.md`.
 You'll be expected to work together carefully and responsibly.
 
-Add an `Assisted-By: HARNESS-MODEL-VERSION` log message trailer to all AI-assisted commits.
+Add an `Assisted-by: HARNESS-MODEL-VERSION` log message trailer to all AI-assisted commits.
 Other forms (Co-authored-by, Generated-by) are OK too--it's your call as to what best describes your workflow.
 If a commit is fully AI-generated, the human author is still responsible for it.
 Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-contributions-assisted-by-git-trailer-standard) and [this too](https://heios.github.io/research/2026-07-08/ai-commit-attribution/).
@@ -104,6 +104,7 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 - [ ] review [tutorials/best practices](https://nextcloud.com/developer/#tutorials)
 - [ ] add /inbox/refresh (e.g. sync last *n* messages from android storage to SMSGate's /inbox -- maybe app was offline for a while)
 - [ ] support other SMSGate modes of operation? e.g. [their cloud](https://docs.sms-gate.app/getting-started/public-cloud-server/), [self-hosted](https://docs.sms-gate.app/getting-started/private-server/)
+- [ ] review and incorporate [Nextcloud AI-assisted coding conventions](https://github.com/nextcloud/.github/blob/master/AGENT_MD_SNIPPETS.md)
 
 ## Copyright and license
 
