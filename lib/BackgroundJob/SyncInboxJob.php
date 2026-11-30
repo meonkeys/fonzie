@@ -23,7 +23,7 @@ final class SyncInboxJob extends TimedJob {
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct($time);
-		$this->setInterval(60);
+		$this->setInterval(60); // seconds
 	}
 
 	#[Override]
