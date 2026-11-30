@@ -7,9 +7,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Command;
+namespace OCA\Fonzie\Command;
 
-use OCA\Nct\Service\MessageService;
+use OCA\Fonzie\Service\MessageService;
 use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\QuestionHelper;
@@ -27,8 +27,8 @@ final class FlushMessages extends Command {
 	#[Override]
 	protected function configure(): void {
 		$this
-			->setName('nct:flush-messages')
-			->setDescription('Deletes every message and attachment stored in Nextcloud. Messages the phone\'s SMSGate still has are pulled back the next time the NCT page is opened; older ones are gone for good.');
+			->setName('fonzie:flush-messages')
+			->setDescription('Deletes every message and attachment stored in Nextcloud. Messages the phone\'s SMSGate still has are pulled back the next time the Fonzie page is opened; older ones are gone for good.');
 	}
 
 	#[Override]

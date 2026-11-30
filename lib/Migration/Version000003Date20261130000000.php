@@ -7,7 +7,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Migration;
+namespace OCA\Fonzie\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
@@ -26,7 +26,7 @@ final class Version000003Date20261130000000 extends SimpleMigrationStep {
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
-		$table = $schema->getTable('nct_messages');
+		$table = $schema->getTable('fonzie_messages');
 		if (!$table->hasColumn('gateway_id')) {
 			$table->addColumn('gateway_id', Types::STRING, [
 				'notnull' => false,

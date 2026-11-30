@@ -7,13 +7,13 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Gateway;
+namespace OCA\Fonzie\Gateway;
 
 use AndroidSmsGateway\Domain\IncomingMessage;
-use OCA\Nct\Model\Attachment;
-use OCA\Nct\Model\Direction;
-use OCA\Nct\Model\Message;
-use OCA\Nct\Model\PhoneNumber;
+use OCA\Fonzie\Model\Attachment;
+use OCA\Fonzie\Model\Direction;
+use OCA\Fonzie\Model\Message;
+use OCA\Fonzie\Model\PhoneNumber;
 use Psr\Log\LoggerInterface;
 
 final class IncomingMessageMapper {
@@ -29,7 +29,7 @@ final class IncomingMessageMapper {
 
 		if ($sentAt === false) {
 			$this->logger->error('SMSGate sent a message with an unparseable date', [
-				'app' => 'nct',
+				'app' => 'fonzie',
 				'createdAt' => $incoming->CreatedAt(),
 				'sender' => $incoming->Sender(),
 			]);

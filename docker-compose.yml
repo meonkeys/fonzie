@@ -12,7 +12,7 @@ services:
       NEXTCLOUD_ADMIN_PASSWORD: admin
     volumes:
       - nextcloud:/var/www/html
-      - ./:/var/www/html/custom_apps/nct
+      - ./:/var/www/html/custom_apps/fonzie
 
 volumes:
   nextcloud:

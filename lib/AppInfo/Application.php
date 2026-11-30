@@ -7,21 +7,21 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\AppInfo;
+namespace OCA\Fonzie\AppInfo;
 
-use OCA\Nct\Contacts\NextcloudContactLookup;
-use OCA\Nct\Db\MessageMapper;
-use OCA\Nct\Gateway\SmsGatewayClient;
-use OCA\Nct\Service\ContactLookup;
-use OCA\Nct\Service\GatewayClient;
-use OCA\Nct\Service\MessageRepository;
+use OCA\Fonzie\Contacts\NextcloudContactLookup;
+use OCA\Fonzie\Db\MessageMapper;
+use OCA\Fonzie\Gateway\SmsGatewayClient;
+use OCA\Fonzie\Service\ContactLookup;
+use OCA\Fonzie\Service\GatewayClient;
+use OCA\Fonzie\Service\MessageRepository;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 final class Application extends App implements IBootstrap {
-	public const string APP_ID = 'nct';
+	public const string APP_ID = 'fonzie';
 
 	public function __construct() {
 		parent::__construct(self::APP_ID);

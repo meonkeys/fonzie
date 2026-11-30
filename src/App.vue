@@ -3,24 +3,24 @@ SPDX-FileCopyrightText: 2026 Adam Monsen <haircut@gmail.com>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-	<NcContent app-name="nct">
+	<NcContent app-name="fonzie">
 	<NcAppContent>
-		<div class="nct">
-			<aside class="nct__conversations">
-				<div class="nct__new">
+		<div class="fonzie">
+			<aside class="fonzie__conversations">
+				<div class="fonzie__new">
 					<input
 						v-model="newQuery"
 						placeholder="New message to…"
 						@focus="showSuggestions = true"
 						@keydown.enter.prevent="startTypedConversation"
 						@keydown.escape="showSuggestions = false">
-					<ul v-if="showSuggestions && suggestions.length" class="nct__suggestions">
+					<ul v-if="showSuggestions && suggestions.length" class="fonzie__suggestions">
 						<li
 							v-for="suggestion in suggestions"
 							:key="suggestion.address"
 							@mousedown.prevent="selectConversation(suggestion.address)">
 							<strong>{{ suggestion.name ?? suggestion.address }}</strong>
-							<span v-if="suggestion.name" class="nct__suggestion-address">{{ suggestion.address }}</span>
+							<span v-if="suggestion.name" class="fonzie__suggestion-address">{{ suggestion.address }}</span>
 						</li>
 					</ul>
 				</div>
@@ -29,38 +29,38 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					<li
 						v-for="conversation in conversations"
 						:key="conversation.address"
-						:class="{ 'nct__conversation--active': conversation.address === selectedAddress }"
+						:class="{ 'fonzie__conversation--active': conversation.address === selectedAddress }"
 						@click="selectConversation(conversation.address)">
 						<strong>{{ conversation.name ?? conversation.address }}</strong>
-						<div class="nct__preview">{{ latestBody(conversation) }}</div>
+						<div class="fonzie__preview">{{ latestBody(conversation) }}</div>
 					</li>
 				</ul>
 			</aside>
 
-			<section class="nct__thread">
-				<ul v-if="selectedConversation" ref="messages" class="nct__messages">
+			<section class="fonzie__thread">
+				<ul v-if="selectedConversation" ref="messages" class="fonzie__messages">
 					<template v-for="(message, index) in selectedConversation.messages" :key="index">
-						<li v-if="isNewDay(selectedConversation.messages, index)" class="nct__day-separator">
+						<li v-if="isNewDay(selectedConversation.messages, index)" class="fonzie__day-separator">
 							{{ formatDaySeparator(message.sentAt) }}
 						</li>
-						<li :class="'nct__message--' + message.direction">
-							<div v-if="message.attachments.length" class="nct__attachments">
+						<li :class="'fonzie__message--' + message.direction">
+							<div v-if="message.attachments.length" class="fonzie__attachments">
 								<template v-for="(attachment, i) in message.attachments" :key="i">
 									<img
 										v-if="attachment.data && isImage(attachment)"
 										:src="attachmentSrc(attachment)"
-										class="nct__attachment-image">
+										class="fonzie__attachment-image">
 									<a
 										v-else
 										:href="attachmentSrc(attachment)"
 										:download="attachment.name || 'attachment'"
-										class="nct__attachment-file">
+										class="fonzie__attachment-file">
 										{{ attachment.name || attachment.contentType }}
 									</a>
 								</template>
 							</div>
-							<span v-if="message.body" class="nct__message-body">{{ message.body }}</span>
-							<span class="nct__message-time">{{ formatTime(message.sentAt) }}</span>
+							<span v-if="message.body" class="fonzie__message-body">{{ message.body }}</span>
+							<span class="fonzie__message-time">{{ formatTime(message.sentAt) }}</span>
 						</li>
 					</template>
 				</ul>
@@ -71,16 +71,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					Select a conversation, or start one using "New" above.
 				</p>
 
-				<p v-if="sendError" class="nct__error">
+				<p v-if="sendError" class="fonzie__error">
 					{{ sendError }}
 				</p>
 
-				<form v-if="selectedAddress" class="nct__compose" @submit.prevent="send">
-					<div class="nct__compose-fields">
-						<ul v-if="draftAttachments.length" class="nct__draft-attachments">
+				<form v-if="selectedAddress" class="fonzie__compose" @submit.prevent="send">
+					<div class="fonzie__compose-fields">
+						<ul v-if="draftAttachments.length" class="fonzie__draft-attachments">
 							<li v-for="(attachment, i) in draftAttachments" :key="i">
 								{{ attachment.name }}
-								<button type="button" class="nct__remove-attachment" @click="removeDraftAttachment(i)">
+								<button type="button" class="fonzie__remove-attachment" @click="removeDraftAttachment(i)">
 									✕
 								</button>
 							</li>
@@ -97,7 +97,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						ref="fileInput"
 						type="file"
 						multiple
-						class="nct__file-input"
+						class="fonzie__file-input"
 						title="Attach a file"
 						@change="onFilesSelected">
 					<NcButton type="submit">
@@ -256,7 +256,7 @@ export default {
 		},
 
 		async loadConversations() {
-			const response = await axios.get(generateUrl('/apps/nct/inbox'))
+			const response = await axios.get(generateUrl('/apps/fonzie/inbox'))
 			this.conversations = response.data
 			if (this.selectedAddress === null && this.conversations.length > 0) {
 				this.selectConversation(this.conversations[0].address)
@@ -269,7 +269,7 @@ export default {
 		// for the next poll.
 		async refreshGatewayInbox() {
 			try {
-				await axios.post(generateUrl('/apps/nct/inbox/refresh'))
+				await axios.post(generateUrl('/apps/fonzie/inbox/refresh'))
 			} catch {
 				return
 			}
@@ -277,7 +277,7 @@ export default {
 		},
 
 		async loadContacts() {
-			const response = await axios.get(generateUrl('/apps/nct/contacts'))
+			const response = await axios.get(generateUrl('/apps/fonzie/contacts'))
 			this.contacts = response.data
 		},
 
@@ -287,7 +287,7 @@ export default {
 			}
 			this.sendError = null
 			try {
-				await axios.post(generateUrl('/apps/nct/messages'), {
+				await axios.post(generateUrl('/apps/fonzie/messages'), {
 					address: this.selectedAddress,
 					body: this.draftBody,
 					attachments: this.draftAttachments,
@@ -338,28 +338,28 @@ export default {
 </script>
 
 <style scoped>
-.nct {
+.fonzie {
 	display: flex;
 	height: 100%;
 }
 
-.nct__conversations {
+.fonzie__conversations {
 	width: 250px;
 	border-right: 1px solid var(--color-border);
 	overflow-y: auto;
 }
 
-.nct__new {
+.fonzie__new {
 	position: relative;
 	padding: 8px;
 	border-bottom: 1px solid var(--color-border);
 }
 
-.nct__new input {
+.fonzie__new input {
 	width: 100%;
 }
 
-.nct__suggestions {
+.fonzie__suggestions {
 	position: absolute;
 	left: 8px;
 	right: 8px;
@@ -373,31 +373,31 @@ export default {
 	overflow-y: auto;
 }
 
-.nct__suggestions li {
+.fonzie__suggestions li {
 	padding: 8px 12px;
 	cursor: pointer;
 }
 
-.nct__suggestions li:hover {
+.fonzie__suggestions li:hover {
 	background-color: var(--color-background-hover);
 }
 
-.nct__suggestion-address {
+.fonzie__suggestion-address {
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;
 	margin-left: 6px;
 }
 
-.nct__conversations > ul li {
+.fonzie__conversations > ul li {
 	padding: 8px 12px;
 	cursor: pointer;
 }
 
-.nct__conversation--active {
+.fonzie__conversation--active {
 	background-color: var(--color-background-hover);
 }
 
-.nct__preview {
+.fonzie__preview {
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;
 	overflow: hidden;
@@ -405,19 +405,19 @@ export default {
 	white-space: nowrap;
 }
 
-.nct__thread {
+.fonzie__thread {
 	flex: 1;
 	display: flex;
 	flex-direction: column;
 	padding: 12px;
 }
 
-.nct__messages {
+.fonzie__messages {
 	flex: 1;
 	overflow-y: auto;
 }
 
-.nct__messages li {
+.fonzie__messages li {
 	margin-top: 4px;
 	margin-bottom: 4px;
 	padding: 6px 10px;
@@ -425,7 +425,7 @@ export default {
 	max-width: 60%;
 }
 
-.nct__messages .nct__day-separator {
+.fonzie__messages .fonzie__day-separator {
 	max-width: none;
 	width: 100%;
 	text-align: center;
@@ -434,7 +434,7 @@ export default {
 	margin-top: 16px;
 }
 
-.nct__message-time {
+.fonzie__message-time {
 	display: block;
 	text-align: right;
 	font-size: 0.75em;
@@ -442,27 +442,27 @@ export default {
 	margin-top: 2px;
 }
 
-.nct__message--in {
+.fonzie__message--in {
 	background-color: var(--color-background-dark);
 }
 
-.nct__message--out {
+.fonzie__message--out {
 	background-color: var(--color-primary-element-light);
 	margin-left: auto;
 }
 
-.nct__error {
+.fonzie__error {
 	color: var(--color-error-text);
 }
 
-.nct__attachments {
+.fonzie__attachments {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
 	margin-bottom: 4px;
 }
 
-.nct__attachment-image {
+.fonzie__attachment-image {
 	align-self: flex-start;
 	max-width: 100%;
 	max-height: 300px;
@@ -471,43 +471,43 @@ export default {
 	display: block;
 }
 
-.nct__attachment-file {
+.fonzie__attachment-file {
 	display: inline-block;
 }
 
-.nct__compose {
+.fonzie__compose {
 	display: flex;
 	align-items: flex-end;
 	gap: 8px;
 	margin-top: 12px;
 }
 
-.nct__compose-fields {
+.fonzie__compose-fields {
 	flex: 1;
 }
 
-.nct__draft-attachments {
+.fonzie__draft-attachments {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
 	margin-bottom: 4px;
 }
 
-.nct__draft-attachments li {
+.fonzie__draft-attachments li {
 	background-color: var(--color-background-dark);
 	border-radius: var(--border-radius);
 	padding: 2px 6px;
 	font-size: 0.85em;
 }
 
-.nct__remove-attachment {
+.fonzie__remove-attachment {
 	border: none;
 	background: none;
 	cursor: pointer;
 	margin-left: 4px;
 }
 
-.nct__compose textarea {
+.fonzie__compose textarea {
 	width: 100%;
 	resize: none;
 	max-height: 200px;
@@ -516,7 +516,7 @@ export default {
 	padding: 6px 10px;
 }
 
-.nct__file-input {
+.fonzie__file-input {
 	max-width: 160px;
 }
 </style>

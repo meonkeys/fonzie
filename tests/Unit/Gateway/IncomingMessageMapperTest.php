@@ -7,12 +7,12 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Tests\Unit\Gateway;
+namespace OCA\Fonzie\Tests\Unit\Gateway;
 
 use AndroidSmsGateway\Domain\IncomingMessage;
-use OCA\Nct\Gateway\IncomingMessageMapper;
-use OCA\Nct\Model\Attachment;
-use OCA\Nct\Model\Direction;
+use OCA\Fonzie\Gateway\IncomingMessageMapper;
+use OCA\Fonzie\Model\Attachment;
+use OCA\Fonzie\Model\Direction;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 

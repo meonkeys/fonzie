@@ -7,11 +7,11 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Tests\Unit\Model;
+namespace OCA\Fonzie\Tests\Unit\Model;
 
-use OCA\Nct\Model\ConversationGrouper;
-use OCA\Nct\Model\Direction;
-use OCA\Nct\Model\Message;
+use OCA\Fonzie\Model\ConversationGrouper;
+use OCA\Fonzie\Model\Direction;
+use OCA\Fonzie\Model\Message;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -1,5 +1,5 @@
 {
-    "name": "nct/nct",
+    "name": "fonzie/fonzie",
     "description": "Send and receive your phone's SMS from Nextcloud",
     "type": "project",
     "license": "AGPL-3.0-or-later",
@@ -21,12 +21,12 @@
     },
     "autoload": {
         "psr-4": {
-            "OCA\\Nct\\": "lib/"
+            "OCA\\Fonzie\\": "lib/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "OCA\\Nct\\Tests\\": "tests/"
+            "OCA\\Fonzie\\Tests\\": "tests/"
         }
     },
     "scripts": {

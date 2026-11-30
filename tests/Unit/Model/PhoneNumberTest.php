@@ -7,9 +7,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Tests\Unit\Model;
+namespace OCA\Fonzie\Tests\Unit\Model;
 
-use OCA\Nct\Model\PhoneNumber;
+use OCA\Fonzie\Model\PhoneNumber;
 use PHPUnit\Framework\TestCase;
 
 final class PhoneNumberTest extends TestCase {

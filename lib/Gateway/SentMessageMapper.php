@@ -7,12 +7,12 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Gateway;
+namespace OCA\Fonzie\Gateway;
 
-use OCA\Nct\Model\Attachment;
-use OCA\Nct\Model\Direction;
-use OCA\Nct\Model\Message;
-use OCA\Nct\Model\PhoneNumber;
+use OCA\Fonzie\Model\Attachment;
+use OCA\Fonzie\Model\Direction;
+use OCA\Fonzie\Model\Message;
+use OCA\Fonzie\Model\PhoneNumber;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -47,7 +47,7 @@ final class SentMessageMapper {
 		$sentAt = strtotime((string)($sent->createdAt ?? ''));
 		if ($sentAt === false) {
 			$this->logger->warning('Skipping SMSGate sent message with an unparseable date', [
-				'app' => 'nct',
+				'app' => 'fonzie',
 				'id' => $sent->id,
 				'createdAt' => $sent->createdAt ?? null,
 			]);

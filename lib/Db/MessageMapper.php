@@ -7,11 +7,11 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Db;
+namespace OCA\Fonzie\Db;
 
-use OCA\Nct\Model\Direction;
-use OCA\Nct\Model\Message;
-use OCA\Nct\Service\MessageRepository;
+use OCA\Fonzie\Model\Direction;
+use OCA\Fonzie\Model\Message;
+use OCA\Fonzie\Service\MessageRepository;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\IDBConnection;
 use Override;
@@ -24,7 +24,7 @@ final class MessageMapper extends QBMapper implements MessageRepository {
 		IDBConnection $db,
 		private readonly AttachmentMapper $attachments,
 	) {
-		parent::__construct($db, 'nct_messages', MessageEntity::class);
+		parent::__construct($db, 'fonzie_messages', MessageEntity::class);
 	}
 
 	#[Override]

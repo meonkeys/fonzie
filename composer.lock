@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2977ba7461aeee79349b067750abfd81",
+    "content-hash": "b615ab69c6bba26b80d70359775f4c6e",
     "packages": [
         {
             "name": "capcom6/android-sms-gateway",

@@ -7,9 +7,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Db;
+namespace OCA\Fonzie\Db;
 
-use OCA\Nct\Model\Attachment;
+use OCA\Fonzie\Model\Attachment;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -19,7 +19,7 @@ use OCP\IDBConnection;
  */
 final class AttachmentMapper extends QBMapper {
 	public function __construct(IDBConnection $db) {
-		parent::__construct($db, 'nct_attachments', AttachmentEntity::class);
+		parent::__construct($db, 'fonzie_attachments', AttachmentEntity::class);
 	}
 
 	public function saveFor(int $messageId, Attachment $attachment): void {

@@ -7,15 +7,15 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Contacts;
+namespace OCA\Fonzie\Contacts;
 
-use OCA\Nct\Service\ContactLookup;
+use OCA\Fonzie\Service\ContactLookup;
 use OCP\Config\IUserConfig;
 use OCP\IUserSession;
 use Override;
 
 final class NextcloudContactLookup implements ContactLookup {
-	private const string APP_ID = 'nct';
+	private const string APP_ID = 'fonzie';
 
 	/** @var array<string, string>|null */
 	private ?array $names = null;
@@ -37,7 +37,7 @@ final class NextcloudContactLookup implements ContactLookup {
 	}
 
 	/**
-	 * Reads the cache built by `occ nct:refresh-contacts <user>` for the
+	 * Reads the cache built by `occ fonzie:refresh-contacts <user>` for the
 	 * current session user only -- contacts are personal, so one user must
 	 * never see names resolved from another user's address books.
 	 *

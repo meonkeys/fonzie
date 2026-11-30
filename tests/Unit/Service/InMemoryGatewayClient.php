@@ -7,13 +7,13 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Tests\Unit\Service;
+namespace OCA\Fonzie\Tests\Unit\Service;
 
 use Closure;
 use DateTimeImmutable;
-use OCA\Nct\Model\Attachment;
-use OCA\Nct\Model\Message;
-use OCA\Nct\Service\GatewayClient;
+use OCA\Fonzie\Model\Attachment;
+use OCA\Fonzie\Model\Message;
+use OCA\Fonzie\Service\GatewayClient;
 use Override;
 use Throwable;
 

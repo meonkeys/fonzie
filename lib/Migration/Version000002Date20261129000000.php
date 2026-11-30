@@ -7,7 +7,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Migration;
+namespace OCA\Fonzie\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
@@ -28,8 +28,8 @@ final class Version000002Date20261129000000 extends SimpleMigrationStep {
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
-		if (!$schema->hasTable('nct_attachments')) {
-			$table = $schema->createTable('nct_attachments');
+		if (!$schema->hasTable('fonzie_attachments')) {
+			$table = $schema->createTable('fonzie_attachments');
 			$table->addColumn('id', Types::BIGINT, [
 				'autoincrement' => true,
 				'notnull' => true,
@@ -58,7 +58,7 @@ final class Version000002Date20261129000000 extends SimpleMigrationStep {
 				'notnull' => false,
 			]);
 			$table->setPrimaryKey(['id']);
-			$table->addIndex(['message_id'], 'nct_attachments_message_id');
+			$table->addIndex(['message_id'], 'fonzie_attachments_message_id');
 		}
 
 		return $schema;

@@ -7,20 +7,20 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Service;
+namespace OCA\Fonzie\Service;
 
 use DateTimeImmutable;
-use OCA\Nct\Model\Attachment;
-use OCA\Nct\Model\Conversation;
-use OCA\Nct\Model\ConversationGrouper;
-use OCA\Nct\Model\Direction;
-use OCA\Nct\Model\Message;
-use OCA\Nct\Model\PhoneNumber;
+use OCA\Fonzie\Model\Attachment;
+use OCA\Fonzie\Model\Conversation;
+use OCA\Fonzie\Model\ConversationGrouper;
+use OCA\Fonzie\Model\Direction;
+use OCA\Fonzie\Model\Message;
+use OCA\Fonzie\Model\PhoneNumber;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
 
 final class MessageService {
-	private const string SYNC_LOCK = 'nct/sync';
+	private const string SYNC_LOCK = 'fonzie/sync';
 
 	/** Covers clock differences between Nextcloud and the phone. */
 	private const int SENT_SYNC_OVERLAP_SECONDS = 3600;

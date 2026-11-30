@@ -7,10 +7,10 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Controller;
+namespace OCA\Fonzie\Controller;
 
-use OCA\Nct\Model\Attachment;
-use OCA\Nct\Service\MessageService;
+use OCA\Fonzie\Model\Attachment;
+use OCA\Fonzie\Service\MessageService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;

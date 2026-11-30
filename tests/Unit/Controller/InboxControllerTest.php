@@ -7,16 +7,16 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Tests\Unit\Controller;
+namespace OCA\Fonzie\Tests\Unit\Controller;
 
-use OCA\Nct\Controller\InboxController;
-use OCA\Nct\Model\Direction;
-use OCA\Nct\Model\Message;
-use OCA\Nct\Service\ContactLookup;
-use OCA\Nct\Service\MessageService;
-use OCA\Nct\Tests\Unit\Service\InMemoryGatewayClient;
-use OCA\Nct\Tests\Unit\Service\InMemoryLockingProvider;
-use OCA\Nct\Tests\Unit\Service\InMemoryMessageRepository;
+use OCA\Fonzie\Controller\InboxController;
+use OCA\Fonzie\Model\Direction;
+use OCA\Fonzie\Model\Message;
+use OCA\Fonzie\Service\ContactLookup;
+use OCA\Fonzie\Service\MessageService;
+use OCA\Fonzie\Tests\Unit\Service\InMemoryGatewayClient;
+use OCA\Fonzie\Tests\Unit\Service\InMemoryLockingProvider;
+use OCA\Fonzie\Tests\Unit\Service\InMemoryMessageRepository;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use Override;
@@ -34,7 +34,7 @@ final class InboxControllerTest extends TestCase {
 		$this->repository = new InMemoryMessageRepository();
 		$this->gateway = new InMemoryGatewayClient();
 		$this->controller = new InboxController(
-			'nct',
+			'fonzie',
 			$this->createStub(IRequest::class),
 			new MessageService($this->repository, $this->gateway, new InMemoryLockingProvider()),
 			$this->createStub(ContactLookup::class),

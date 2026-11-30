@@ -7,7 +7,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Gateway;
+namespace OCA\Fonzie\Gateway;
 
 use AndroidSmsGateway\Domain\InboxRefreshRequest;
 use AndroidSmsGateway\Domain\IncomingMessageAttachment;
@@ -18,9 +18,9 @@ use AndroidSmsGateway\Enums\IncomingMessageType;
 use AndroidSmsGateway\Enums\WebhookDelivery;
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Nct\Model\Attachment;
-use OCA\Nct\Model\Message;
-use OCA\Nct\Service\GatewayClient;
+use OCA\Fonzie\Model\Attachment;
+use OCA\Fonzie\Model\Message;
+use OCA\Fonzie\Service\GatewayClient;
 use OCP\IAppConfig;
 use Override;
 use Psr\Http\Client\NetworkExceptionInterface;
@@ -32,7 +32,7 @@ use RuntimeException;
  * the SDK appends /messages and /inbox directly to it.
  */
 final class SmsGatewayClient implements GatewayClient {
-	private const string APP_ID = 'nct';
+	private const string APP_ID = 'fonzie';
 
 	private ?RawSentMessagesClient $client = null;
 
@@ -108,7 +108,7 @@ final class SmsGatewayClient implements GatewayClient {
 
 	#[Override]
 	public function refreshInbox(DateTimeImmutable $since, DateTimeImmutable $until): void {
-		// NCT polls; it doesn't receive webhooks.
+		// Fonzie polls; it doesn't receive webhooks.
 		$request = new InboxRefreshRequest(
 			null,
 			$since->format(DateTimeInterface::RFC3339_EXTENDED),

@@ -7,9 +7,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Command;
+namespace OCA\Fonzie\Command;
 
-use OCA\Nct\Model\PhoneNumber;
+use OCA\Fonzie\Model\PhoneNumber;
 use OCP\Config\IUserConfig;
 use OCP\Contacts\IManager;
 use OCP\IUserManager;
@@ -21,7 +21,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 final class RefreshContacts extends Command {
-	private const string APP_ID = 'nct';
+	private const string APP_ID = 'fonzie';
 
 	public function __construct(
 		private readonly IManager $contactsManager,
@@ -35,8 +35,8 @@ final class RefreshContacts extends Command {
 	#[Override]
 	protected function configure(): void {
 		$this
-			->setName('nct:refresh-contacts')
-			->setDescription("Rebuilds the cached phone number -> contact name lookup used to label conversations, from the given user's personal contacts. Run after adding/editing contacts -- nct does not pick up changes on its own.")
+			->setName('fonzie:refresh-contacts')
+			->setDescription("Rebuilds the cached phone number -> contact name lookup used to label conversations, from the given user's personal contacts. Run after adding/editing contacts -- fonzie does not pick up changes on its own.")
 			->addArgument('user', InputArgument::REQUIRED, 'Nextcloud user whose contacts to read');
 	}
 
@@ -70,7 +70,7 @@ final class RefreshContacts extends Command {
 
 		// Per-user and lazy: this is personal data (another user must never
 		// see it), and non-lazy app/user config is preloaded into memory on
-		// every single request to the whole instance, not just nct's own.
+		// every single request to the whole instance, not just fonzie's own.
 		$this->userConfig->setValueString($uid, self::APP_ID, 'contact_names', json_encode($names), lazy: true);
 		$output->writeln('Cached ' . count($names) . ' phone number(s) for ' . $uid . '.');
 

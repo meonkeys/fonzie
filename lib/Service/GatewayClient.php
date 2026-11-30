@@ -7,11 +7,11 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Service;
+namespace OCA\Fonzie\Service;
 
 use DateTimeImmutable;
-use OCA\Nct\Model\Attachment;
-use OCA\Nct\Model\Message;
+use OCA\Fonzie\Model\Attachment;
+use OCA\Fonzie\Model\Message;
 
 interface GatewayClient {
 	/**
@@ -25,7 +25,7 @@ interface GatewayClient {
 
 	/**
 	 * @param ?DateTimeImmutable $since only messages created at or after this; null for all
-	 * @return list<Message> messages the phone sent, whether from NCT or not
+	 * @return list<Message> messages the phone sent, whether from Fonzie or not
 	 */
 	public function fetchSentMessages(?DateTimeImmutable $since = null): array;
 

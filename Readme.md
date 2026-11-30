@@ -1,4 +1,4 @@
-# 🫧 NCT - nextcloud texting
+# 🫧 Fonzie - nextcloud texting
 
 View, receive, and send SMS and MMS messages with an existing Android phone+plan using Nextcloud.
 
@@ -6,8 +6,8 @@ Requires free and open source [🚀 SMS Gateway for Android™](https://docs.sms
 For simplicity and privacy, only the SMSGate [Local server mode](https://docs.sms-gate.app/getting-started/local-server/) is supported.
 
 SMSGate Local server mode runs a web/API server on your phone and connections are unencrypted.
-NCT requires 2-way access between your phone and Nextcloud.
-Use NCT only on a private/secure network.
+Fonzie requires 2-way access between your phone and Nextcloud.
+Use Fonzie only on a private/secure network.
 
 ![](screenshot.webp)
 
@@ -21,41 +21,41 @@ Use NCT only on a private/secure network.
     1. touch "START SERVICE" so app will start capturing SMS messages
 1. add SMSGate secrets to Nextcloud:
     ```
-    occ config:app:set --sensitive nct gateway_url      --value="http://<phone-ip>:8080"
-    occ config:app:set --sensitive nct gateway_login    --value="<basicAuthLogin>"
-    occ config:app:set --sensitive nct gateway_password --value="<password>"
+    occ config:app:set --sensitive fonzie gateway_url      --value="http://<phone-ip>:8080"
+    occ config:app:set --sensitive fonzie gateway_login    --value="<basicAuthLogin>"
+    occ config:app:set --sensitive fonzie gateway_password --value="<password>"
     ```
-1. install NCT app on Nextcloud server
+1. install Fonzie app on Nextcloud server
     1. run `make package`
     1. copy tarball to server
     1. explode the tarball in a server app folder
-    1. run `occ app:enable nct`
+    1. run `occ app:enable fonzie`
 
 ### Usage
 
-Open `https://NEXTCLOUD_SERVER/apps/nct/`.
+Open `https://NEXTCLOUD_SERVER/apps/fonzie/`.
 
-The NCT page pulls messages from SMSGate (received, and sent from the phone itself) while you have it open.
+The Fonzie page pulls messages from SMSGate (received, and sent from the phone itself) while you have it open.
 
 Conversations are labelled with a contact name if one matches, via a cache you refresh on demand (it won't pick up contact changes on its own):
 ```
-occ nct:refresh-contacts <nextcloud-username>
+occ fonzie:refresh-contacts <nextcloud-username>
 ```
 To check what's actually cached (the value is lazy-loaded, so `occ config:app:get`/`user:setting` can't see it):
 ```
-occ nct:inspect-contacts-cache <nextcloud-username>
+occ fonzie:inspect-contacts-cache <nextcloud-username>
 ```
 
-To start over from what the phone still has (anything SMSGate has already pruned is lost), run this, then open the NCT page:
+To start over from what the phone still has (anything SMSGate has already pruned is lost), run this, then open the Fonzie page:
 ```
-occ nct:flush-messages
+occ fonzie:flush-messages
 ```
 
 > [!TIP]
 > Touch "STOP SERVICE" to stop the SMSGate web/API server on your phone.
 > Only toggling off "Local server" will _not_ stop the web/API server.
 
-### Update NCT app on Nextcloud server
+### Update Fonzie app on Nextcloud server
 
 1. run `make package`
 1. copy tarball to server
@@ -77,11 +77,11 @@ make setup      # one-time: build images, composer install, npm ci (needs networ
 make test       # run phpunit
 make assets     # build the Vue UI (webpack)
 make dev-up     # start a throwaway Nextcloud instance at localhost:8080 (admin/admin)
-make dev-enable # enable the nct app in that instance
+make dev-enable # enable the fonzie app in that instance
 make dev-down   # stop container(s)
 ```
 
-Then set the SMSGate secrets (see Setup above) and open `http://localhost:8080/apps/nct/`.
+Then set the SMSGate secrets (see Setup above) and open `http://localhost:8080/apps/fonzie/`.
 
 ### AI Policy
 

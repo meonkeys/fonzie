@@ -7,7 +7,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Command;
+namespace OCA\Fonzie\Command;
 
 use OCP\Config\IUserConfig;
 use OCP\IUserManager;
@@ -18,7 +18,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 final class InspectContactsCache extends Command {
-	private const string APP_ID = 'nct';
+	private const string APP_ID = 'fonzie';
 
 	public function __construct(
 		private readonly IUserConfig $userConfig,
@@ -30,8 +30,8 @@ final class InspectContactsCache extends Command {
 	#[Override]
 	protected function configure(): void {
 		$this
-			->setName('nct:inspect-contacts-cache')
-			->setDescription("Prints the given user's cached phone number -> contact name lookup, built by occ nct:refresh-contacts. The value is lazy-loaded, so ordinary occ config/user:setting commands can't see it.")
+			->setName('fonzie:inspect-contacts-cache')
+			->setDescription("Prints the given user's cached phone number -> contact name lookup, built by occ fonzie:refresh-contacts. The value is lazy-loaded, so ordinary occ config/user:setting commands can't see it.")
 			->addArgument('user', InputArgument::REQUIRED, 'Nextcloud user whose cache to inspect');
 	}
 
@@ -46,7 +46,7 @@ final class InspectContactsCache extends Command {
 
 		$json = $this->userConfig->getValueString($uid, self::APP_ID, 'contact_names', '', lazy: true);
 		if ($json === '') {
-			$output->writeln("No cache for $uid yet -- run occ nct:refresh-contacts $uid first.");
+			$output->writeln("No cache for $uid yet -- run occ fonzie:refresh-contacts $uid first.");
 
 			return 0;
 		}

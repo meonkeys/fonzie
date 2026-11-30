@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "nct-dev",
+      "name": "fonzie-dev",
       "url": "http://localhost:8080"
     }
   ]

@@ -7,11 +7,11 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Nct\Controller;
+namespace OCA\Fonzie\Controller;
 
-use OCA\Nct\Model\Conversation;
-use OCA\Nct\Service\ContactLookup;
-use OCA\Nct\Service\MessageService;
+use OCA\Fonzie\Model\Conversation;
+use OCA\Fonzie\Service\ContactLookup;
+use OCA\Fonzie\Service\MessageService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
@@ -38,7 +38,7 @@ final class InboxController extends Controller {
 		try {
 			$this->service->syncMessages();
 		} catch (Throwable $e) {
-			$this->logger->warning('nct message sync failed, showing stored messages', ['app' => 'nct', 'exception' => $e]);
+			$this->logger->warning('fonzie message sync failed, showing stored messages', ['app' => 'fonzie', 'exception' => $e]);
 		}
 
 		$conversations = array_map(
@@ -59,7 +59,7 @@ final class InboxController extends Controller {
 		try {
 			$this->service->refreshGatewayInbox();
 		} catch (Throwable $e) {
-			$this->logger->warning('nct gateway inbox refresh failed', ['app' => 'nct', 'exception' => $e]);
+			$this->logger->warning('fonzie gateway inbox refresh failed', ['app' => 'fonzie', 'exception' => $e]);
 			return new DataResponse([], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
