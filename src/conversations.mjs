@@ -1,0 +1,61 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Adam Monsen <haircut@gmail.com>
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+// Conversation logic with no Vue or DOM in it, so `make test-js` can test it
+// with plain Node. Shapes are what GET /apps/fonzie/inbox returns.
+
+/**
+ * Puts each unsent (outbox) message into its conversation as `pending`,
+ * creating conversations for new participants, newest activity first.
+ * An outbox item's participants come back from the server sorted and
+ * normalized, so they join with the same key.
+ */
+export function withOutbox(conversations, outbox) {
+	const byKey = new Map(conversations.map((c) => [c.key, { ...c, pending: [] }]))
+	for (const item of outbox) {
+		const key = item.participants.join(',')
+		if (!byKey.has(key)) {
+			byKey.set(key, { key, participants: item.participants, names: {}, messages: [], pending: [] })
+		}
+		byKey.get(key).pending.push(item)
+	}
+
+	return [...byKey.values()].sort((a, b) => lastActivity(b) - lastActivity(a))
+}
+
+function lastActivity(conversation) {
+	const lastMessage = conversation.messages.at(-1)?.sentAt ?? 0
+	const lastPending = conversation.pending.at(-1)?.createdAt ?? 0
+	return Math.max(lastMessage, lastPending)
+}
+
+/** @param nameFor (address) => contact name, or null */
+export function title(conversation, nameFor) {
+	return conversation.participants.map((address) => nameFor(address) ?? address).join(', ')
+}
+
+export function preview(conversation) {
+	const lastPending = conversation.pending.at(-1)
+	if (lastPending) {
+		return `${lastPending.status === 'failed' ? 'Failed' : 'Sending'}: ${summary(lastPending)}`
+	}
+
+	const lastMessage = conversation.messages.at(-1)
+	return lastMessage ? summary(lastMessage) : ''
+}
+
+/** A message's text, or a note about its attachments if it has no text. */
+export function summary(message) {
+	if (message.body) {
+		return message.body
+	}
+	if (message.attachments.length === 1) {
+		return `📎 ${message.attachments[0].name || message.attachments[0].contentType}`
+	}
+	if (message.attachments.length > 1) {
+		return `📎 ${message.attachments.length} attachments`
+	}
+	return ''
+}

@@ -8,79 +8,97 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<div class="fonzie">
 			<aside class="fonzie__conversations">
 				<div class="fonzie__new">
-					<input
-						v-model="newQuery"
-						placeholder="New message to…"
-						@focus="showSuggestions = true"
-						@keydown.enter.prevent="startTypedConversation"
-						@keydown.escape="showSuggestions = false">
-					<ul v-if="showSuggestions && suggestions.length" class="fonzie__suggestions">
-						<li
-							v-for="suggestion in suggestions"
-							:key="suggestion.address"
-							@mousedown.prevent="selectConversation(suggestion.address)">
-							<strong>{{ suggestion.name ?? suggestion.address }}</strong>
-							<span v-if="suggestion.name" class="fonzie__suggestion-address">{{ suggestion.address }}</span>
-						</li>
-					</ul>
+					<NcButton wide @click="startNewConversation">
+						New message
+					</NcButton>
 				</div>
 
 				<ul>
 					<li
-						v-for="conversation in conversations"
-						:key="conversation.address"
-						:class="{ 'fonzie__conversation--active': conversation.address === selectedAddress }"
-						@click="selectConversation(conversation.address)">
-						<strong>{{ conversation.name ?? conversation.address }}</strong>
-						<div class="fonzie__preview">{{ latestBody(conversation) }}</div>
+						v-for="conversation in allConversations"
+						:key="conversation.key"
+						:class="{ 'fonzie__conversation--active': conversation.key === selectedKey }"
+						@click="selectConversation(conversation.key)">
+						<strong>{{ titleOf(conversation) }}</strong>
+						<div class="fonzie__preview">{{ previewOf(conversation) }}</div>
 					</li>
 				</ul>
 			</aside>
 
 			<section class="fonzie__thread">
+				<div v-if="composingNew" class="fonzie__recipients">
+					<span v-for="(recipient, i) in draftRecipients" :key="recipient.address" class="fonzie__recipient">
+						{{ recipient.name ?? recipient.address }}
+						<button type="button" class="fonzie__remove-attachment" title="Remove" @click="draftRecipients.splice(i, 1)">
+							✕
+						</button>
+					</span>
+					<div class="fonzie__new">
+						<input
+							ref="recipientInput"
+							v-model="recipientQuery"
+							placeholder="To: name or number (Enter adds it)"
+							@focus="showSuggestions = true"
+							@blur="showSuggestions = false"
+							@keydown="onRecipientKey">
+						<ul v-if="showSuggestions && suggestions.length" class="fonzie__suggestions">
+							<li
+								v-for="suggestion in suggestions"
+								:key="suggestion.address"
+								@mousedown.prevent="addRecipient(suggestion)">
+								<strong>{{ suggestion.name ?? suggestion.address }}</strong>
+								<span v-if="suggestion.name" class="fonzie__suggestion-address">{{ suggestion.address }}</span>
+							</li>
+						</ul>
+					</div>
+				</div>
+				<h2 v-else-if="selectedConversation" class="fonzie__thread-title">
+					{{ titleOf(selectedConversation) }}
+				</h2>
+
 				<ul v-if="selectedConversation" ref="messages" class="fonzie__messages">
-					<template v-for="(message, index) in selectedConversation.messages" :key="index">
+					<template v-for="(message, index) in selectedConversation.messages" :key="message.phoneId">
 						<li v-if="isNewDay(selectedConversation.messages, index)" class="fonzie__day-separator">
 							{{ formatDaySeparator(message.sentAt) }}
 						</li>
 						<li :class="'fonzie__message--' + message.direction">
-							<div v-if="message.attachments.length" class="fonzie__attachments">
-								<template v-for="(attachment, i) in message.attachments" :key="i">
-									<img
-										v-if="attachment.data && isImage(attachment)"
-										:src="attachmentSrc(attachment)"
-										class="fonzie__attachment-image">
-									<a
-										v-else
-										:href="attachmentSrc(attachment)"
-										:download="attachment.name || 'attachment'"
-										class="fonzie__attachment-file">
-										{{ attachment.name || attachment.contentType }}
-									</a>
-								</template>
-							</div>
+							<span v-if="isGroup && message.direction === 'in'" class="fonzie__sender">
+								{{ nameFor(message.sender) ?? message.sender }}
+							</span>
+							<Attachments :attachments="message.attachments" />
 							<span v-if="message.body" class="fonzie__message-body">{{ message.body }}</span>
 							<span class="fonzie__message-time">{{ formatTime(message.sentAt) }}</span>
 						</li>
 					</template>
+					<li
+						v-for="item in selectedConversation.pending"
+						:key="'outbox-' + item.id"
+						class="fonzie__message--out fonzie__message--pending">
+						<Attachments :attachments="item.attachments" />
+						<span v-if="item.body" class="fonzie__message-body">{{ item.body }}</span>
+						<span v-if="item.status === 'failed'" class="fonzie__message-time fonzie__error">
+							Not sent: {{ item.error }}
+						</span>
+						<span v-else class="fonzie__message-time">Sending…</span>
+					</li>
 				</ul>
 				<p v-else-if="loading">
 					Loading…
 				</p>
-				<p v-else>
-					Select a conversation, or start one using "New" above.
+				<p v-else-if="!composingNew">
+					Select a conversation, or start one with "New message".
 				</p>
 
 				<p v-if="sendError" class="fonzie__error">
 					{{ sendError }}
 				</p>
 
-				<form v-if="selectedAddress" class="fonzie__compose" @submit.prevent="send">
+				<form v-if="selectedConversation || composingNew" class="fonzie__compose" @submit.prevent="send">
 					<div class="fonzie__compose-fields">
 						<ul v-if="draftAttachments.length" class="fonzie__draft-attachments">
 							<li v-for="(attachment, i) in draftAttachments" :key="i">
 								{{ attachment.name }}
-								<button type="button" class="fonzie__remove-attachment" @click="removeDraftAttachment(i)">
+								<button type="button" class="fonzie__remove-attachment" @click="draftAttachments.splice(i, 1)">
 									✕
 								</button>
 							</li>
@@ -100,7 +118,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						class="fonzie__file-input"
 						title="Attach a file"
 						@change="onFilesSelected">
-					<NcButton type="submit">
+					<NcButton type="submit" :disabled="sending">
 						Send
 					</NcButton>
 				</form>
@@ -116,11 +134,18 @@ import { generateUrl } from '@nextcloud/router'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcContent from '@nextcloud/vue/components/NcContent'
+import Attachments from './Attachments.vue'
+import { preview, title, withOutbox } from './conversations.mjs'
+
+const POLL_MILLIS = 15000
+/** While something is waiting to be sent, check more often so its status updates promptly. */
+const POLL_PENDING_MILLIS = 3000
 
 export default {
 	name: 'App',
 
 	components: {
+		Attachments,
 		NcAppContent,
 		NcButton,
 		NcContent,
@@ -129,113 +154,206 @@ export default {
 	data() {
 		return {
 			conversations: [],
+			outbox: [],
 			contacts: [],
-			selectedAddress: null,
-			newQuery: '',
+			selectedKey: null,
+			composingNew: false,
+			draftRecipients: [],
+			recipientQuery: '',
 			showSuggestions: false,
 			draftBody: '',
 			draftAttachments: [],
 			loading: true,
+			sending: false,
 			sendError: null,
 			pollHandle: null,
 		}
 	},
 
 	computed: {
-		selectedConversation() {
-			const existing = this.conversations.find((c) => c.address === this.selectedAddress)
-			if (existing) {
-				return existing
-			}
-			if (this.selectedAddress === null) {
-				return null
-			}
-			return { address: this.selectedAddress, name: this.nameFor(this.selectedAddress), messages: [] }
+		allConversations() {
+			return withOutbox(this.conversations, this.outbox)
 		},
 
+		selectedConversation() {
+			return this.allConversations.find((c) => c.key === this.selectedKey) ?? null
+		},
+
+		isGroup() {
+			return this.selectedConversation?.participants.length > 1
+		},
+
+		hasPending() {
+			return this.outbox.some((item) => item.status !== 'failed')
+		},
+
+		/** Contacts, plus people from 1:1 conversations who aren't contacts. */
 		suggestions() {
-			const query = this.newQuery.trim().toLowerCase()
+			const query = this.recipientQuery.trim().toLowerCase()
 			if (query === '') {
 				return []
 			}
 
 			const byAddress = new Map()
+			for (const c of this.conversations.filter((c) => c.participants.length === 1)) {
+				byAddress.set(c.participants[0], { address: c.participants[0], name: this.nameFor(c.participants[0]) })
+			}
 			for (const contact of this.contacts) {
 				byAddress.set(contact.address, contact)
 			}
-			for (const conversation of this.conversations) {
-				byAddress.set(conversation.address, { address: conversation.address, name: conversation.name })
-			}
+			const chosen = new Set(this.draftRecipients.map((r) => r.address))
 
 			return [...byAddress.values()]
-				.filter((c) => (c.name ?? '').toLowerCase().includes(query) || c.address.toLowerCase().includes(query))
+				.filter((c) => !chosen.has(c.address))
+				.filter((c) => (c.name ?? '').toLowerCase().includes(query) || c.address.includes(query))
 				.slice(0, 8)
 		},
 	},
 
 	mounted() {
-		this.loadConversations()
 		this.loadContacts()
-		this.refreshGatewayInbox()
-		this.pollHandle = setInterval(() => this.loadConversations(), 15000)
+		this.poll()
 	},
 
 	beforeUnmount() {
-		clearInterval(this.pollHandle)
+		clearTimeout(this.pollHandle)
 	},
 
 	methods: {
-		latestBody(conversation) {
-			const message = conversation.messages[conversation.messages.length - 1]
-			if (message.body) {
-				return message.body
+		async poll() {
+			try {
+				await this.loadConversations()
+			} finally {
+				this.pollHandle = setTimeout(() => this.poll(), this.hasPending ? POLL_PENDING_MILLIS : POLL_MILLIS)
 			}
-			if (message.attachments.length === 1) {
-				return `📎 ${message.attachments[0].name || message.attachments[0].contentType}`
+		},
+
+		async loadConversations() {
+			const response = await axios.get(generateUrl('/apps/fonzie/inbox'))
+			const hadMessages = this.selectedConversation?.messages.length ?? 0
+			this.conversations = response.data.conversations
+			this.outbox = response.data.outbox
+			if (this.selectedKey === null && !this.composingNew && this.allConversations.length > 0) {
+				this.selectConversation(this.allConversations[0].key)
+			} else if ((this.selectedConversation?.messages.length ?? 0) > hadMessages) {
+				this.scrollToBottom()
 			}
-			if (message.attachments.length > 1) {
-				return `📎 ${message.attachments.length} attachments`
+			this.loading = false
+		},
+
+		async loadContacts() {
+			const response = await axios.get(generateUrl('/apps/fonzie/contacts'))
+			this.contacts = response.data
+		},
+
+		titleOf(conversation) {
+			return title(conversation, this.nameFor)
+		},
+
+		previewOf(conversation) {
+			return preview(conversation)
+		},
+
+		nameFor(address) {
+			for (const conversation of this.conversations) {
+				if (conversation.names[address]) {
+					return conversation.names[address]
+				}
 			}
-			return ''
+			return this.contacts.find((c) => c.address === address)?.name ?? null
+		},
+
+		selectConversation(key) {
+			this.selectedKey = key
+			this.composingNew = false
+			this.sendError = null
+			this.scrollToBottom()
+		},
+
+		startNewConversation() {
+			this.selectedKey = null
+			this.composingNew = true
+			this.draftRecipients = []
+			this.recipientQuery = ''
+			this.sendError = null
+			this.$nextTick(() => this.$refs.recipientInput?.focus())
+		},
+
+		addRecipient(recipient) {
+			if (!this.draftRecipients.some((r) => r.address === recipient.address)) {
+				this.draftRecipients.push(recipient)
+			}
+			this.recipientQuery = ''
+		},
+
+		onRecipientKey(event) {
+			if (event.key === 'Enter' || event.key === ',') {
+				event.preventDefault()
+				this.addTypedRecipient()
+			} else if (event.key === 'Escape') {
+				this.showSuggestions = false
+			} else if (event.key === 'Backspace' && this.recipientQuery === '') {
+				this.draftRecipients.pop()
+			}
+		},
+
+		/** Adds the top suggestion, or else whatever was typed (the server checks it's a number). */
+		addTypedRecipient() {
+			const typed = this.recipientQuery.trim()
+			if (typed === '') {
+				return
+			}
+			this.addRecipient(this.suggestions[0] ?? { address: typed, name: null })
+		},
+
+		async send() {
+			const recipients = this.composingNew
+				? this.draftRecipients.map((r) => r.address)
+				: this.selectedConversation?.participants
+			if (!recipients?.length || (this.draftBody.trim() === '' && this.draftAttachments.length === 0)) {
+				return
+			}
+
+			this.sending = true
+			this.sendError = null
+			try {
+				const response = await axios.post(generateUrl('/apps/fonzie/messages'), {
+					participants: recipients,
+					body: this.draftBody,
+					attachments: this.draftAttachments,
+				})
+				this.outbox.push(response.data)
+				this.selectConversation(response.data.participants.join(','))
+			} catch (e) {
+				this.sendError = e.response?.data?.error ?? 'Failed to queue the message'
+				return
+			} finally {
+				this.sending = false
+			}
+
+			this.draftBody = ''
+			this.draftAttachments = []
+			if (this.$refs.fileInput) {
+				this.$refs.fileInput.value = ''
+			}
+			this.$nextTick(() => this.growBody())
+			clearTimeout(this.pollHandle)
+			this.pollHandle = setTimeout(() => this.poll(), POLL_PENDING_MILLIS)
 		},
 
 		isNewDay(messages, index) {
 			if (index === 0) {
 				return true
 			}
-			const previousDay = new Date(messages[index - 1].sentAt * 1000).toDateString()
-			const currentDay = new Date(messages[index].sentAt * 1000).toDateString()
-			return previousDay !== currentDay
+			return new Date(messages[index - 1].sentAt).toDateString() !== new Date(messages[index].sentAt).toDateString()
 		},
 
 		formatDaySeparator(sentAt) {
-			const date = new Date(sentAt * 1000)
-			return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+			return new Date(sentAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 		},
 
 		formatTime(sentAt) {
-			return new Date(sentAt * 1000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-		},
-
-		nameFor(address) {
-			return this.conversations.find((c) => c.address === address)?.name
-				?? this.contacts.find((c) => c.address === address)?.name
-				?? null
-		},
-
-		selectConversation(address) {
-			this.selectedAddress = address
-			this.newQuery = ''
-			this.showSuggestions = false
-			this.scrollToBottom()
-		},
-
-		startTypedConversation() {
-			const address = this.newQuery.trim()
-			if (address === '') {
-				return
-			}
-			this.selectConversation(address)
+			return new Date(sentAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 		},
 
 		scrollToBottom() {
@@ -255,56 +373,6 @@ export default {
 			}
 		},
 
-		async loadConversations() {
-			const response = await axios.get(generateUrl('/apps/fonzie/inbox'))
-			this.conversations = response.data
-			if (this.selectedAddress === null && this.conversations.length > 0) {
-				this.selectConversation(this.conversations[0].address)
-			}
-			this.loading = false
-		},
-
-		// Re-imports recent messages the phone has but SMSGate missed (e.g.
-		// it wasn't running), then reloads so they show up without waiting
-		// for the next poll.
-		async refreshGatewayInbox() {
-			try {
-				await axios.post(generateUrl('/apps/fonzie/inbox/refresh'))
-			} catch {
-				return
-			}
-			await this.loadConversations()
-		},
-
-		async loadContacts() {
-			const response = await axios.get(generateUrl('/apps/fonzie/contacts'))
-			this.contacts = response.data
-		},
-
-		async send() {
-			if (this.draftBody.trim() === '' && this.draftAttachments.length === 0) {
-				return
-			}
-			this.sendError = null
-			try {
-				await axios.post(generateUrl('/apps/fonzie/messages'), {
-					address: this.selectedAddress,
-					body: this.draftBody,
-					attachments: this.draftAttachments,
-				})
-			} catch (e) {
-				this.sendError = e.response?.data?.error ?? 'Failed to send message'
-				return
-			}
-			this.draftBody = ''
-			this.draftAttachments = []
-			if (this.$refs.fileInput) {
-				this.$refs.fileInput.value = ''
-			}
-			this.$nextTick(() => this.growBody())
-			await this.loadConversations()
-		},
-
 		async onFilesSelected(event) {
 			const files = Array.from(event.target.files)
 			this.draftAttachments = await Promise.all(files.map((file) => this.readFileAsAttachment(file)))
@@ -320,18 +388,6 @@ export default {
 				reader.onerror = () => reject(reader.error)
 				reader.readAsDataURL(file)
 			})
-		},
-
-		removeDraftAttachment(index) {
-			this.draftAttachments.splice(index, 1)
-		},
-
-		isImage(attachment) {
-			return attachment.contentType.startsWith('image/')
-		},
-
-		attachmentSrc(attachment) {
-			return `data:${attachment.contentType};base64,${attachment.data}`
 		},
 	},
 }
@@ -455,31 +511,50 @@ export default {
 	color: var(--color-error-text);
 }
 
-.fonzie__attachments {
+.fonzie__thread-title {
+	font-size: 1.1em;
+	margin: 0 0 8px;
+}
+
+.fonzie__recipients {
 	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	margin-bottom: 4px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 8px;
 }
 
-.fonzie__attachment-image {
-	align-self: flex-start;
-	max-width: 100%;
-	max-height: 300px;
-	object-fit: contain;
-	border-radius: 4px;
+.fonzie__recipients .fonzie__new {
+	flex: 1;
+	min-width: 200px;
+	padding: 0;
+	border-bottom: none;
+}
+
+.fonzie__recipient {
+	background-color: var(--color-primary-element-light);
+	border-radius: var(--border-radius-pill);
+	padding: 2px 4px 2px 10px;
+}
+
+.fonzie__sender {
 	display: block;
+	font-size: 0.8em;
+	font-weight: bold;
+	color: var(--color-text-maxcontrast);
 }
 
-.fonzie__attachment-file {
-	display: inline-block;
+.fonzie__message--pending {
+	opacity: 0.7;
 }
 
 .fonzie__compose {
 	display: flex;
 	align-items: flex-end;
 	gap: 8px;
-	margin-top: 12px;
+	/* Stays at the bottom even when there's no message list above it. */
+	margin-top: auto;
+	padding-top: 12px;
 }
 
 .fonzie__compose-fields {

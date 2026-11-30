@@ -19,7 +19,7 @@ GRADLE = docker run --rm --user "$$(id -u):$$(id -g)" -v "$$PWD":/app -w /app/an
 	-e GRADLE_USER_HOME=/app/android/.home/gradle -e ANDROID_USER_HOME=/app/android/.home/android \
 	$(APP)-android gradle --no-daemon --quiet
 
-.PHONY: setup test test-php test-android lint cs-fix assets package apk dev-up dev-down dev-enable
+.PHONY: setup test test-php test-js test-android lint cs-fix assets package apk dev-up dev-down dev-enable
 
 # Files/dirs that are only for dev/test/build, not needed to run the app.
 PACKAGE_EXCLUDE = .git .gitignore .dockerignore .php-cs-fixer.cache \
@@ -36,10 +36,13 @@ setup:
 	docker build --target android -t $(APP)-android .
 	$(GRADLE) assembleDebug
 
-test: test-php test-android
+test: test-php test-js test-android
 
 test-php:
 	$(RUN) $(APP)-test composer/bin/phpunit
+
+test-js:
+	$(RUN) $(APP)-assets node --test 'tests/js/**/*.test.mjs'
 
 test-android:
 	$(GRADLE) testDebugUnitTest
