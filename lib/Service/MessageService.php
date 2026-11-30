@@ -29,8 +29,7 @@ final class MessageService {
 	}
 
 	/**
-	 * Pulls the gateway's inbox and persists anything new. Used by the
-	 * background sync job.
+	 * Pulls the gateway's inbox and persists anything new.
 	 *
 	 * @return int how many new messages were persisted
 	 */

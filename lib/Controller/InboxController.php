@@ -17,6 +17,8 @@ use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 final class InboxController extends Controller {
 	public function __construct(
@@ -24,6 +26,7 @@ final class InboxController extends Controller {
 		IRequest $request,
 		private readonly MessageService $service,
 		private readonly ContactLookup $contacts,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -31,6 +34,12 @@ final class InboxController extends Controller {
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/inbox')]
 	public function index(): DataResponse {
+		try {
+			$this->service->syncInbox();
+		} catch (Throwable $e) {
+			$this->logger->warning('nct inbox sync failed, showing stored messages', ['app' => 'nct', 'exception' => $e]);
+		}
+
 		$conversations = array_map(
 			fn (Conversation $c) => [
 				'address' => $c->address,

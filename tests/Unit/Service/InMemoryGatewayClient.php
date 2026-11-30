@@ -13,6 +13,7 @@ use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Service\GatewayClient;
 use Override;
+use Throwable;
 
 /**
  * Test double: no network, no phone.
@@ -24,6 +25,8 @@ final class InMemoryGatewayClient implements GatewayClient {
 	/** @var list<Message> */
 	public array $toFetch = [];
 
+	public ?Throwable $fetchError = null;
+
 	/** @var array<string, string> gatewayMessageId:partId => base64 data to return */
 	public array $attachmentBytes = [];
 
@@ -34,6 +37,9 @@ final class InMemoryGatewayClient implements GatewayClient {
 
 	#[Override]
 	public function fetchMessages(): array {
+		if ($this->fetchError !== null) {
+			throw $this->fetchError;
+		}
 		return $this->toFetch;
 	}
 

@@ -27,14 +27,14 @@ Use NCT only on a private/secure network.
     ```
 1. install NCT on Nextcloud server
 
-Incoming messages arrive two ways, both on by default:
-- a background job polls the gateway periodically. Only reliable with "cron" method.
+Incoming messages arrive two ways:
+- the NCT page pulls from the gateway while you have it open.
 - (optional, for real-time delivery) a webhook the gateway calls directly:
     ```
     occ config:app:set --sensitive nct webhook_signing_key --value="<SMSGate app: Settings > Webhooks > Signing Key>"
     occ nct:register-webhook
     ```
-    SMSGate only allows plain HTTP webhook delivery to the phone's own `127.0.0.1`; anywhere else (i.e. your actual Nextcloud server) requires HTTPS with a certificate the phone trusts. If that's not set up, skip this step -- the background job still covers you, just with up to a ~1 minute delay instead of real-time.
+    SMSGate only allows plain HTTP webhook delivery to the phone's own `127.0.0.1`; anywhere else (i.e. your actual Nextcloud server) requires HTTPS with a certificate the phone trusts. If that's not set up, skip this step -- the open NCT page still picks up new messages within ~15 seconds.
 
 Conversations are labelled with a contact name if one matches, via a cache you refresh on demand (it won't pick up contact changes on its own):
 ```
@@ -84,7 +84,6 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 ## To do
 
 - [ ] clean-up on `occ app:disable`
-    - [ ] background job
     - [ ] per-user contacts caches?
 - [ ] improve UI. make it more like Files/etc. w/rounded main content area and collapsible left nav
 - [ ] add buttons/menus in lower left, like Files/etc.

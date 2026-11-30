@@ -14,19 +14,5 @@ services:
       - nextcloud:/var/www/html
       - ./:/var/www/html/custom_apps/nct
 
-  # Without this, background jobs (inbox sync) never run: Nextcloud's default
-  # "ajax" cron mode only fires opportunistically from browser page loads,
-  # which doesn't happen reliably in a dev stack driven mostly by occ/curl.
-  # /cron.sh is the official image's built-in busybox-crond wrapper, running
-  # cron.php every 5 minutes against the same install.
-  cron:
-    image: nextcloud:34
-    entrypoint: /cron.sh
-    volumes:
-      - nextcloud:/var/www/html
-      - ./:/var/www/html/custom_apps/nct
-    depends_on:
-      - nextcloud
-
 volumes:
   nextcloud:

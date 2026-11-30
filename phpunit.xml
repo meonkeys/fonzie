@@ -3,7 +3,7 @@
 SPDX-FileCopyrightText: 2026 Adam Monsen <haircut@gmail.com>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-<phpunit bootstrap="composer/autoload.php" colors="true">
+<phpunit bootstrap="tests/bootstrap.php" colors="true">
     <testsuites>
         <testsuite name="unit">
             <directory>tests/Unit</directory>
