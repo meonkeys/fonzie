@@ -14,6 +14,15 @@ make package    # build Nextcloud app tarball
 make apk        # build mobile app
 ```
 
+`make dev-up` takes a few minutes.
+Watch `docker compose logs -f` and wait for the install to finish before trying `make dev-enable`.
+
+If the mobile app gets a 400 error on login, you may have to do something like this:
+
+```bash
+docker compose exec nextcloud php occ config:system:set trusted_domains 1 --value=NEXTCLOUD_SERVER_IP_OR_HOSTNAME
+```
+
 ## AI Policy
 
 This is not a vibe-coded app.
