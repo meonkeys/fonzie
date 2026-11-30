@@ -16,21 +16,26 @@ Use NCT only on a private/secure network.
 ### Setup
 
 1. install [SMSGate](https://github.com/capcom6/android-sms-gateway) on phone
-1. start gateway
+1. start SMSGate
     1. toggle on "Local server" for easy local API access (⚠️ warning: **unencrypted**)
     1. touch "START SERVICE" so app will start capturing SMS messages
-1. add gateway secrets to Nextcloud:
+1. add SMSGate secrets to Nextcloud:
     ```
     occ config:app:set --sensitive nct gateway_url      --value="http://<phone-ip>:8080"
     occ config:app:set --sensitive nct gateway_login    --value="<basicAuthLogin>"
     occ config:app:set --sensitive nct gateway_password --value="<password>"
     ```
-1. install NCT on Nextcloud server
+1. install NCT app on Nextcloud server
     1. run `make package`
-    1. explode the tarball in server app folder
+    1. copy tarball to server
+    1. explode the tarball in a server app folder
     1. run `occ app:enable nct`
 
-The NCT page pulls messages from the gateway (received, and sent from the phone itself) while you have it open.
+### Usage
+
+Open `https://NEXTCLOUD_SERVER/apps/nct/`.
+
+The NCT page pulls messages from SMSGate (received, and sent from the phone itself) while you have it open.
 
 Conversations are labelled with a contact name if one matches, via a cache you refresh on demand (it won't pick up contact changes on its own):
 ```
@@ -46,19 +51,20 @@ To start over from what the phone still has (anything SMSGate has already pruned
 occ nct:flush-messages
 ```
 
-### Update
+> [!TIP]
+> Touch "STOP SERVICE" to stop the SMSGate web/API server on your phone.
+> Only toggling off "Local server" will _not_ stop the web/API server.
 
-1. delete exploded app folder on server
-1. explode app (with new version) on server
+### Update NCT app on Nextcloud server
+
+1. run `make package`
+1. copy tarball to server
+1. delete exploded app folder on server if it exists
+1. explode new-version tarball on server
 1. run `occ upgrade`
 
-### Usage
-
-Open `https://nextcloud-server/apps/nct/`.
-
-> [!TIP]
-> Touch "STOP SERVICE" to stop the SMSGate web/API server.
-> Only toggling off "Local server" will _not_ stop the web/API server.
+This is developer-centric for now.
+If this app is added to the [Nextcloud app store](https://apps.nextcloud.com), install & update will work like other apps in the store.
 
 ## Developer guide
 
@@ -75,9 +81,9 @@ make dev-enable # enable the nct app in that instance
 make dev-down   # stop container(s)
 ```
 
-Then set the gateway secrets (see Setup above) and open `http://localhost:8080/apps/nct/`.
+Then set the SMSGate secrets (see Setup above) and open `http://localhost:8080/apps/nct/`.
 
-### Philosophy
+### AI Policy
 
 This is not a vibe-coded app.
 All humans and robots, see `AGENTS.md`.
@@ -91,26 +97,27 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 
 ## To do
 
-- [ ] clean-up on `occ app:disable`
-    - [ ] per-user contacts caches?
+- [ ] simplify/automate contacts handling
 - [ ] improve UI. make it more like Files/etc. w/rounded main content area and collapsible left nav
 - [ ] add buttons/menus in lower left, like Files/etc.
 - [x] move phone number field somewhere (left nav?) and auto-complete to names/numbers in contacts
 - [ ] nextcloud notifications for new messages
 - [x] expand text composition box (on the fly?) so user can see entire message they are writing
 - [ ] we're catching `RuntimeException`... can we catch something more safe/specific?
-- [ ] add a personal/user settings page
-- [ ] delete... some/all manually? all but most recent *n* messages? all older than last *n* days?
-- [ ] ensure uninstall cleans up leftover detritus (stuff stored in db, user contacts cache)
+- [ ] simplify initial config: add a personal/user settings page where user can enter secrets (and guide/redirect them to it)
+- [ ] auto-delete messages... some/all manually? all but most recent *n* messages? all older than last *n* days?
+- [ ] ensure `app:disable` cleans up leftover detritus (stuff stored in db, user contacts cache, webhook)
 - [ ] display sent message status (delivered/read, if/as available)
     - [x] note: requires 2-way access between nextcloud server and phone
     - [ ] check marks in lower-right, right of message timestamp
 - [x] MMS support
 - [ ] group text support
     - [ ] [might not be possible with SMSGate](https://github.com/capcom6/android-sms-gateway/discussions/496)
-- [x] understand every line of code
+- [x] fetch sent MMS messages from server
+    - [x] [done, but directly against API](https://github.com/capcom6/android-sms-gateway/discussions/497)
+- [x] review entire app -- carefully walk through all AI-generated code
 - [ ] review [tutorials/best practices](https://nextcloud.com/developer/#tutorials)
-- [ ] add /inbox/refresh (e.g. sync last *n* messages from android storage to SMSGate's /inbox -- maybe app was offline for a while)
+- [x] add /inbox/refresh (e.g. sync last *n* messages from android storage to SMSGate's /inbox -- maybe app was offline for a while)
 - [ ] support other SMSGate modes of operation? e.g. [their cloud](https://docs.sms-gate.app/getting-started/public-cloud-server/), [self-hosted](https://docs.sms-gate.app/getting-started/private-server/)
 - [ ] review and incorporate [Nextcloud AI-assisted coding conventions](https://github.com/nextcloud/.github/blob/master/AGENT_MD_SNIPPETS.md)
 
