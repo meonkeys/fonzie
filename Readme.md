@@ -1,4 +1,4 @@
-# 📬 Fonzie - because SMS jumped the shark long ago
+# 🦈 Fonzie - because SMS jumped the shark long ago
 
 View, receive, and send SMS and MMS messages with an existing Android phone+plan using Nextcloud.
 
