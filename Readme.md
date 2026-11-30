@@ -45,10 +45,16 @@ To check what's actually cached (the value is lazy-loaded, so `occ config:app:ge
 occ nct:inspect-contacts-cache <nextcloud-username>
 ```
 
-To start over from what the phone still has (sent messages are stored only in Nextcloud, so they're lost):
+Opening the NCT page also pulls messages you sent from the phone itself (text only; sent MMS aren't pulled).
+To pull without opening the page:
+```
+occ nct:sync-messages
+```
+
+To start over from what the phone still has (anything SMSGate has already pruned is lost):
 ```
 occ nct:flush-messages
-occ nct:sync-inbox
+occ nct:sync-messages
 ```
 
 ### Usage

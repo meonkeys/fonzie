@@ -14,11 +14,17 @@ use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Message;
 
 interface GatewayClient {
-	/** @param list<Attachment> $attachments */
-	public function send(string $address, string $body, array $attachments = []): void;
+	/**
+	 * @param list<Attachment> $attachments
+	 * @return string gateway-assigned message ID
+	 */
+	public function send(string $address, string $body, array $attachments = []): string;
 
-	/** @return list<Message> incoming messages */
-	public function fetchMessages(): array;
+	/** @return list<Message> */
+	public function fetchIncomingMessages(): array;
+
+	/** @return list<Message> messages the phone sent, whether from NCT or not */
+	public function fetchSentMessages(): array;
 
 	/**
 	 * Asks the phone to re-import messages received in this window into the

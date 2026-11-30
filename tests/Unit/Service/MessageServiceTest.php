@@ -60,7 +60,7 @@ final class MessageServiceTest extends TestCase {
 			new Message('+15551234567', 'hello', Direction::Outgoing, 200),
 		];
 		$gateway = new InMemoryGatewayClient();
-		$gateway->toFetch = [new Message('+19999999999', 'should not appear', Direction::Incoming, 999)];
+		$gateway->incomingToFetch = [new Message('+19999999999', 'should not appear', Direction::Incoming, 999)];
 		$service = new MessageService($repository, $gateway);
 
 		$conversations = $service->listConversations();
@@ -73,13 +73,13 @@ final class MessageServiceTest extends TestCase {
 	public function testSyncingPullsNewMessagesFromTheGatewayAndPersistsThem(): void {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();
-		$gateway->toFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 300)];
+		$gateway->incomingToFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 300)];
 		$service = new MessageService($repository, $gateway);
 
-		$synced = $service->syncInbox();
+		$synced = $service->syncMessages();
 
 		$this->assertSame(1, $synced);
-		$this->assertSame($gateway->toFetch, $repository->messages);
+		$this->assertSame($gateway->incomingToFetch, $repository->messages);
 	}
 
 	public function testSyncingDoesNotDuplicateMessagesAlreadyKnown(): void {
@@ -87,10 +87,10 @@ final class MessageServiceTest extends TestCase {
 		$known = new Message('+15551234567', 'already here', Direction::Incoming, 300);
 		$repository->messages = [$known];
 		$gateway = new InMemoryGatewayClient();
-		$gateway->toFetch = [$known];
+		$gateway->incomingToFetch = [$known];
 		$service = new MessageService($repository, $gateway);
 
-		$synced = $service->syncInbox();
+		$synced = $service->syncMessages();
 
 		$this->assertSame(0, $synced);
 		$this->assertSame([$known], $repository->messages);
@@ -135,10 +135,10 @@ final class MessageServiceTest extends TestCase {
 		$first = new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', 'a.jpg', 'YQ==')]);
 		$second = new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', 'b.jpg', 'Yg==')]);
 		$gateway = new InMemoryGatewayClient();
-		$gateway->toFetch = [$first, $second];
+		$gateway->incomingToFetch = [$first, $second];
 		$service = new MessageService($repository, $gateway);
 
-		$synced = $service->syncInbox();
+		$synced = $service->syncMessages();
 
 		$this->assertSame(2, $synced);
 		$this->assertSame([$first, $second], $repository->messages);
@@ -147,11 +147,11 @@ final class MessageServiceTest extends TestCase {
 	public function testSyncingDownloadsAttachmentBytesBeforePersisting(): void {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();
-		$gateway->toFetch = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', null, 'msg-1', 2)])];
+		$gateway->incomingToFetch = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', null, 'msg-1', 2)])];
 		$gateway->attachmentBytes['msg-1:2'] = 'YWJj';
 		$service = new MessageService($repository, $gateway);
 
-		$service->syncInbox();
+		$service->syncMessages();
 
 		$this->assertEquals(
 			[new Attachment('image/jpeg', '123_1.jpeg', 'YWJj', 'msg-1', 2)],
@@ -163,10 +163,10 @@ final class MessageServiceTest extends TestCase {
 		$repository = new InMemoryMessageRepository();
 		$repository->messages = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', 'YWJj', 'msg-1', 2)])];
 		$gateway = new InMemoryGatewayClient();
-		$gateway->toFetch = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', null, 'msg-1', 2)])];
+		$gateway->incomingToFetch = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', null, 'msg-1', 2)])];
 		$service = new MessageService($repository, $gateway);
 
-		$synced = $service->syncInbox();
+		$synced = $service->syncMessages();
 
 		$this->assertSame(0, $synced);
 		$this->assertSame([], $gateway->attachmentDownloads);
@@ -179,14 +179,49 @@ final class MessageServiceTest extends TestCase {
 			new Message('+15551234567', 'outgoing', Direction::Outgoing, 200),
 		];
 		$gateway = new InMemoryGatewayClient();
-		$gateway->toFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 100)];
+		$gateway->incomingToFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 100)];
 		$service = new MessageService($repository, $gateway);
 
 		$flushed = $service->flushMessages();
-		$synced = $service->syncInbox();
+		$synced = $service->syncMessages();
 
 		$this->assertSame(2, $flushed);
 		$this->assertSame(1, $synced);
-		$this->assertEquals($gateway->toFetch, $repository->messages);
+		$this->assertEquals($gateway->incomingToFetch, $repository->messages);
+	}
+
+	public function testSendingRemembersTheGatewaysIdForTheMessage(): void {
+		$repository = new InMemoryMessageRepository();
+		$service = new MessageService($repository, new InMemoryGatewayClient());
+
+		$sent = $service->sendMessage('+15551234567', 'hi');
+
+		$this->assertSame('gw-sent-1', $sent->gatewayId);
+	}
+
+	public function testSyncingPullsMessagesSentFromThePhone(): void {
+		$repository = new InMemoryMessageRepository();
+		$gateway = new InMemoryGatewayClient();
+		$gateway->sentToFetch = [new Message('+15551234567', 'sent from phone', Direction::Outgoing, 300, [], 'gw-9')];
+		$service = new MessageService($repository, $gateway);
+
+		$synced = $service->syncMessages();
+
+		$this->assertSame(1, $synced);
+		$this->assertSame($gateway->sentToFetch, $repository->messages);
+	}
+
+	public function testSyncingDoesNotDuplicateAMessageSentFromNextcloud(): void {
+		$repository = new InMemoryMessageRepository();
+		$gateway = new InMemoryGatewayClient();
+		$service = new MessageService($repository, $gateway);
+		$sent = $service->sendMessage('+15551234567', 'hi');
+		// The phone timestamps it a little differently than Nextcloud did.
+		$gateway->sentToFetch = [new Message('+15551234567', 'hi', Direction::Outgoing, $sent->sentAt + 2, [], $sent->gatewayId)];
+
+		$synced = $service->syncMessages();
+
+		$this->assertSame(0, $synced);
+		$this->assertSame([$sent], $repository->messages);
 	}
 }

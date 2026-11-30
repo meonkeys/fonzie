@@ -24,7 +24,10 @@ final class InMemoryGatewayClient implements GatewayClient {
 	public array $sent = [];
 
 	/** @var list<Message> */
-	public array $toFetch = [];
+	public array $incomingToFetch = [];
+
+	/** @var list<Message> */
+	public array $sentToFetch = [];
 
 	public ?Throwable $fetchError = null;
 
@@ -38,16 +41,25 @@ final class InMemoryGatewayClient implements GatewayClient {
 	public array $attachmentDownloads = [];
 
 	#[Override]
-	public function send(string $address, string $body, array $attachments = []): void {
+	public function send(string $address, string $body, array $attachments = []): string {
 		$this->sent[] = ['address' => $address, 'body' => $body, 'attachments' => $attachments];
+		return 'gw-sent-' . count($this->sent);
 	}
 
 	#[Override]
-	public function fetchMessages(): array {
+	public function fetchIncomingMessages(): array {
 		if ($this->fetchError !== null) {
 			throw $this->fetchError;
 		}
-		return $this->toFetch;
+		return $this->incomingToFetch;
+	}
+
+	#[Override]
+	public function fetchSentMessages(): array {
+		if ($this->fetchError !== null) {
+			throw $this->fetchError;
+		}
+		return $this->sentToFetch;
 	}
 
 	#[Override]

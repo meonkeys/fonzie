@@ -28,14 +28,14 @@ final class FlushMessages extends Command {
 	protected function configure(): void {
 		$this
 			->setName('nct:flush-messages')
-			->setDescription('Deletes every message and attachment stored in Nextcloud. Incoming messages still in the phone\'s SMSGate inbox can be pulled back with occ nct:sync-inbox; sent messages are stored only in Nextcloud and are gone for good.');
+			->setDescription('Deletes every message and attachment stored in Nextcloud. Messages the phone\'s SMSGate still has can be pulled back with occ nct:sync-messages; older ones are gone for good.');
 	}
 
 	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		/** @var QuestionHelper $helper */
 		$helper = $this->getHelper('question');
-		$question = new ConfirmationQuestion('Delete all stored messages, including sent ones, which cannot be recovered? [y/N] ', false);
+		$question = new ConfirmationQuestion('Delete all stored messages? Ones SMSGate no longer has cannot be recovered. [y/N] ', false);
 		if (!$helper->ask($input, $output, $question)) {
 			$output->writeln('Aborted.');
 

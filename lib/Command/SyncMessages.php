@@ -15,7 +15,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-final class SyncInbox extends Command {
+final class SyncMessages extends Command {
 	public function __construct(
 		private readonly MessageService $service,
 	) {
@@ -25,13 +25,13 @@ final class SyncInbox extends Command {
 	#[Override]
 	protected function configure(): void {
 		$this
-			->setName('nct:sync-inbox')
-			->setDescription('Pulls the phone\'s SMSGate inbox and stores any messages Nextcloud doesn\'t have yet, same as opening the NCT page does.');
+			->setName('nct:sync-messages')
+			->setDescription('Pulls incoming and sent messages from the phone\'s SMSGate and stores any Nextcloud doesn\'t have yet, same as opening the NCT page does.');
 	}
 
 	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$output->writeln('Stored ' . $this->service->syncInbox() . ' new message(s).');
+		$output->writeln('Stored ' . $this->service->syncMessages() . ' new message(s).');
 
 		return 0;
 	}

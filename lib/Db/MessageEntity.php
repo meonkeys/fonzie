@@ -20,6 +20,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setDirection(string $direction)
  * @method int getSentAt()
  * @method void setSentAt(int $sentAt)
+ * @method ?string getGatewayId()
+ * @method void setGatewayId(?string $gatewayId)
  */
 final class MessageEntity extends Entity {
 	/** @var string */
@@ -30,6 +32,8 @@ final class MessageEntity extends Entity {
 	protected $direction;
 	/** @var int */
 	protected $sentAt;
+	/** @var ?string */
+	protected $gatewayId;
 
 	public function __construct() {
 		$this->addType('sentAt', 'integer');

@@ -42,7 +42,7 @@ final class InboxControllerTest extends TestCase {
 	}
 
 	public function testListingPullsNewMessagesFromTheGatewayFirst(): void {
-		$this->gateway->toFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 300)];
+		$this->gateway->incomingToFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 300)];
 
 		/** @var list<array{address: string}> $conversations */
 		$conversations = $this->controller->index()->getData();

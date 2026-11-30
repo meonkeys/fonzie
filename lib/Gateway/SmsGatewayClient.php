@@ -41,13 +41,14 @@ final class SmsGatewayClient implements GatewayClient {
 
 	public function __construct(
 		private readonly IAppConfig $config,
-		private readonly IncomingMessageMapper $mapper,
+		private readonly IncomingMessageMapper $incomingMapper,
+		private readonly SentMessageMapper $sentMapper,
 	) {
 	}
 
 	/** @param list<Attachment> $attachments */
 	#[Override]
-	public function send(string $address, string $body, array $attachments = []): void {
+	public function send(string $address, string $body, array $attachments = []): string {
 		if ($attachments !== []) {
 			$mms = new MmsMessage(
 				null,
@@ -63,7 +64,7 @@ final class SmsGatewayClient implements GatewayClient {
 		}
 
 		try {
-			$this->client()->SendMessage($message);
+			return $this->client()->SendMessage($message)->ID();
 		} catch (NetworkExceptionInterface $e) {
 			throw new RuntimeException('SMSGate is unreachable', 0, $e);
 		}
@@ -71,7 +72,7 @@ final class SmsGatewayClient implements GatewayClient {
 
 	/** @return list<Message> */
 	#[Override]
-	public function fetchMessages(): array {
+	public function fetchIncomingMessages(): array {
 		$messages = [];
 		foreach ($this->client()->ListInboxMessages(['includeAttachments' => true]) as $incoming) {
 			// The carrier's "you have an MMS" notice. Its content arrives
@@ -91,7 +92,18 @@ final class SmsGatewayClient implements GatewayClient {
 				),
 				$incoming->Attachments() ?? [],
 			));
-			$messages[] = $this->mapper->toMessage($incoming, $attachments);
+			$messages[] = $this->incomingMapper->toMessage($incoming, $attachments);
+		}
+
+		return $messages;
+	}
+
+	/** @return list<Message> */
+	#[Override]
+	public function fetchSentMessages(): array {
+		$messages = [];
+		foreach ($this->client()->ListMessages(['includeContent' => true]) as $state) {
+			array_push($messages, ...$this->sentMapper->toMessages($state));
 		}
 
 		return $messages;
@@ -99,7 +111,7 @@ final class SmsGatewayClient implements GatewayClient {
 
 	#[Override]
 	public function refreshInbox(DateTimeImmutable $since, DateTimeImmutable $until): void {
-		// Webhooks off: the inbox sync on page load picks these up, and a
+		// Webhooks off: the message sync on page load picks these up, and a
 		// webhook per re-imported message would just duplicate that work.
 		$request = new InboxRefreshRequest(
 			null,

@@ -36,9 +36,9 @@ final class InboxController extends Controller {
 	#[FrontpageRoute(verb: 'GET', url: '/inbox')]
 	public function index(): DataResponse {
 		try {
-			$this->service->syncInbox();
+			$this->service->syncMessages();
 		} catch (Throwable $e) {
-			$this->logger->warning('nct inbox sync failed, showing stored messages', ['app' => 'nct', 'exception' => $e]);
+			$this->logger->warning('nct message sync failed, showing stored messages', ['app' => 'nct', 'exception' => $e]);
 		}
 
 		$conversations = array_map(

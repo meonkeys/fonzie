@@ -22,6 +22,8 @@ final class Message {
 		public readonly int $sentAt,
 		/** @var list<Attachment> */
 		public readonly array $attachments = [],
+		/** SMSGate's ID; set only for outgoing messages. */
+		public readonly ?string $gatewayId = null,
 	) {
 	}
 }

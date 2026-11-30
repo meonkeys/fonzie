@@ -34,6 +34,7 @@ final class MessageMapper extends QBMapper implements MessageRepository {
 		$entity->setBody($message->body);
 		$entity->setDirection($message->direction->value);
 		$entity->setSentAt($message->sentAt);
+		$entity->setGatewayId($message->gatewayId);
 		$this->insert($entity);
 
 		foreach ($message->attachments as $attachment) {
@@ -59,6 +60,7 @@ final class MessageMapper extends QBMapper implements MessageRepository {
 				Direction::from($entity->getDirection()),
 				$entity->getSentAt(),
 				$attachmentsByMessageId[$entity->getId()] ?? [],
+				$entity->getGatewayId(),
 			),
 			$entities,
 		);

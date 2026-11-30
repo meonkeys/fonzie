@@ -30,15 +30,16 @@ final class MessageService {
 	}
 
 	/**
-	 * Pulls the gateway's inbox and persists anything new.
+	 * Pulls the gateway's incoming and sent messages and persists anything new.
 	 *
 	 * @return int how many new messages were persisted
 	 */
-	public function syncInbox(): int {
+	public function syncMessages(): int {
 		$known = $this->dedupeKeysOfKnownMessages();
 		$synced = 0;
-		foreach ($this->gateway->fetchMessages() as $incoming) {
-			if ($this->receiveIfNew($incoming, $known)) {
+		$fetched = [...$this->gateway->fetchIncomingMessages(), ...$this->gateway->fetchSentMessages()];
+		foreach ($fetched as $message) {
+			if ($this->receiveIfNew($message, $known)) {
 				$synced++;
 			}
 		}
@@ -58,7 +59,7 @@ final class MessageService {
 
 	/**
 	 * Persists a single already-built message, e.g. one pushed by the
-	 * webhook receiver. Dedupes the same way syncInbox() does.
+	 * webhook receiver. Dedupes the same way syncMessages() does.
 	 */
 	public function receiveMessage(Message $message): void {
 		$known = $this->dedupeKeysOfKnownMessages();
@@ -68,8 +69,8 @@ final class MessageService {
 	/** @param list<Attachment> $attachments */
 	public function sendMessage(string $address, string $body, array $attachments = []): Message {
 		$address = PhoneNumber::normalize($address);
-		$this->gateway->send($address, $body, $attachments);
-		$message = new Message($address, $body, Direction::Outgoing, time(), $attachments);
+		$gatewayId = $this->gateway->send($address, $body, $attachments);
+		$message = new Message($address, $body, Direction::Outgoing, time(), $attachments, $gatewayId);
 		$this->repository->save($message);
 		return $message;
 	}
@@ -117,10 +118,15 @@ final class MessageService {
 			$message->attachments,
 		);
 
-		return new Message($message->address, $message->body, $message->direction, $message->sentAt, $attachments);
+		return new Message($message->address, $message->body, $message->direction, $message->sentAt, $attachments, $message->gatewayId);
 	}
 
 	private function dedupeKey(Message $message): string {
+		// Nextcloud's and the phone's timestamps for the same sent message differ.
+		if ($message->gatewayId !== null) {
+			return "gateway|$message->gatewayId|$message->address";
+		}
+
 		// Folds attachments in too, so two distinct MMS with the same
 		// timestamp/address and an empty text body don't collide. Prefers the
 		// gateway's ID so a stored (downloaded) copy matches its inbox listing.
