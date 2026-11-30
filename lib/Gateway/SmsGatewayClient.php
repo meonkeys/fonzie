@@ -10,12 +10,16 @@ declare(strict_types=1);
 namespace OCA\Nct\Gateway;
 
 use AndroidSmsGateway\Client;
+use AndroidSmsGateway\Domain\InboxRefreshRequest;
 use AndroidSmsGateway\Domain\IncomingMessageAttachment;
 use AndroidSmsGateway\Domain\MessageBuilder;
 use AndroidSmsGateway\Domain\MmsAttachment;
 use AndroidSmsGateway\Domain\MmsMessage;
 use AndroidSmsGateway\Domain\Webhook;
+use AndroidSmsGateway\Enums\WebhookDelivery;
 use AndroidSmsGateway\Enums\WebhookEvent;
+use DateTimeImmutable;
+use DateTimeInterface;
 use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Service\GatewayClient;
@@ -87,6 +91,25 @@ final class SmsGatewayClient implements GatewayClient {
 		}
 
 		return $messages;
+	}
+
+	#[Override]
+	public function refreshInbox(DateTimeImmutable $since, DateTimeImmutable $until): void {
+		// Webhooks off: the inbox sync on page load picks these up, and a
+		// webhook per re-imported message would just duplicate that work.
+		$request = new InboxRefreshRequest(
+			null,
+			$since->format(DateTimeInterface::RFC3339_EXTENDED),
+			$until->format(DateTimeInterface::RFC3339_EXTENDED),
+			[],
+			WebhookDelivery::DISABLED(),
+		);
+
+		try {
+			$this->client()->RefreshInbox($request);
+		} catch (NetworkExceptionInterface $e) {
+			throw new RuntimeException('SMSGate is unreachable', 0, $e);
+		}
 	}
 
 	#[Override]

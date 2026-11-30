@@ -13,6 +13,7 @@ use OCA\Nct\Model\Conversation;
 use OCA\Nct\Service\ContactLookup;
 use OCA\Nct\Service\MessageService;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
@@ -50,6 +51,19 @@ final class InboxController extends Controller {
 		);
 
 		return new DataResponse($conversations);
+	}
+
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/inbox/refresh')]
+	public function refresh(): DataResponse {
+		try {
+			$this->service->refreshGatewayInbox();
+		} catch (Throwable $e) {
+			$this->logger->warning('nct gateway inbox refresh failed', ['app' => 'nct', 'exception' => $e]);
+			return new DataResponse([], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return new DataResponse([]);
 	}
 
 	#[NoAdminRequired]

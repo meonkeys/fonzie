@@ -16,6 +16,7 @@ use OCA\Nct\Service\ContactLookup;
 use OCA\Nct\Service\MessageService;
 use OCA\Nct\Tests\Unit\Service\InMemoryGatewayClient;
 use OCA\Nct\Tests\Unit\Service\InMemoryMessageRepository;
+use OCP\AppFramework\Http;
 use OCP\IRequest;
 use Override;
 use PHPUnit\Framework\TestCase;
@@ -57,5 +58,11 @@ final class InboxControllerTest extends TestCase {
 		$conversations = $this->controller->index()->getData();
 
 		$this->assertCount(1, $conversations);
+	}
+
+	public function testRefreshReportsAnUnreachableGatewayWithoutThrowing(): void {
+		$this->gateway->fetchError = new RuntimeException('phone is off');
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller->refresh()->getStatus());
 	}
 }

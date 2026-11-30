@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Service;
 
+use DateTimeImmutable;
 use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Conversation;
 use OCA\Nct\Model\ConversationGrouper;
@@ -43,6 +44,11 @@ final class MessageService {
 		}
 
 		return $synced;
+	}
+
+	public function refreshGatewayInbox(): void {
+		$until = new DateTimeImmutable();
+		$this->gateway->refreshInbox($until->modify('-48 hours'), $until);
 	}
 
 	/**

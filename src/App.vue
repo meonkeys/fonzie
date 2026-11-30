@@ -183,6 +183,7 @@ export default {
 	mounted() {
 		this.loadConversations()
 		this.loadContacts()
+		this.refreshGatewayInbox()
 		this.pollHandle = setInterval(() => this.loadConversations(), 15000)
 	},
 
@@ -268,6 +269,18 @@ export default {
 				this.selectConversation(this.conversations[0].address)
 			}
 			this.loading = false
+		},
+
+		// Re-imports recent messages the phone has but SMSGate missed (e.g.
+		// it wasn't running), then reloads so they show up without waiting
+		// for the next poll.
+		async refreshGatewayInbox() {
+			try {
+				await axios.post(generateUrl('/apps/nct/inbox/refresh'))
+			} catch {
+				return
+			}
+			await this.loadConversations()
 		},
 
 		async loadContacts() {

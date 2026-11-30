@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Service;
 
+use DateTimeImmutable;
 use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Message;
 
@@ -18,6 +19,12 @@ interface GatewayClient {
 
 	/** @return list<Message> incoming messages */
 	public function fetchMessages(): array;
+
+	/**
+	 * Asks the phone to re-import messages received in this window into the
+	 * gateway's inbox, e.g. ones that arrived while SMSGate wasn't running.
+	 */
+	public function refreshInbox(DateTimeImmutable $since, DateTimeImmutable $until): void;
 
 	/** @return string base64-encoded attachment bytes */
 	public function downloadAttachmentBytes(string $gatewayMessageId, int $partId): string;

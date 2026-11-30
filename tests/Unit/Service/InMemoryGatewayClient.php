@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Tests\Unit\Service;
 
+use DateTimeImmutable;
 use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Service\GatewayClient;
@@ -27,6 +28,9 @@ final class InMemoryGatewayClient implements GatewayClient {
 
 	public ?Throwable $fetchError = null;
 
+	/** @var list<array{since: DateTimeImmutable, until: DateTimeImmutable}> */
+	public array $refreshes = [];
+
 	/** @var array<string, string> gatewayMessageId:partId => base64 data to return */
 	public array $attachmentBytes = [];
 
@@ -41,6 +45,14 @@ final class InMemoryGatewayClient implements GatewayClient {
 			throw $this->fetchError;
 		}
 		return $this->toFetch;
+	}
+
+	#[Override]
+	public function refreshInbox(DateTimeImmutable $since, DateTimeImmutable $until): void {
+		if ($this->fetchError !== null) {
+			throw $this->fetchError;
+		}
+		$this->refreshes[] = ['since' => $since, 'until' => $until];
 	}
 
 	#[Override]

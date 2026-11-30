@@ -41,6 +41,18 @@ final class MessageServiceTest extends TestCase {
 		$this->assertSame([['address' => '+15551234567', 'body' => 'hi', 'attachments' => []]], $gateway->sent);
 	}
 
+	public function testRefreshingAsksTheGatewayToReimportTheLast48Hours(): void {
+		$gateway = new InMemoryGatewayClient();
+		$service = new MessageService(new InMemoryMessageRepository(), $gateway);
+
+		$service->refreshGatewayInbox();
+
+		$this->assertCount(1, $gateway->refreshes);
+		['since' => $since, 'until' => $until] = $gateway->refreshes[0];
+		$this->assertSame(48 * 3600, $until->getTimestamp() - $since->getTimestamp());
+		$this->assertEqualsWithDelta(time(), $until->getTimestamp(), 5);
+	}
+
 	public function testListingGroupsWhatTheRepositoryHoldsWithoutTouchingTheGateway(): void {
 		$repository = new InMemoryMessageRepository();
 		$repository->messages = [
