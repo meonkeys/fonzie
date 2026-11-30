@@ -34,6 +34,9 @@ final class InMemoryGatewayClient implements GatewayClient {
 	/** @var array<string, string> gatewayMessageId:partId => base64 data to return */
 	public array $attachmentBytes = [];
 
+	/** @var list<string> gatewayMessageId:partId, in call order */
+	public array $attachmentDownloads = [];
+
 	#[Override]
 	public function send(string $address, string $body, array $attachments = []): void {
 		$this->sent[] = ['address' => $address, 'body' => $body, 'attachments' => $attachments];
@@ -57,6 +60,7 @@ final class InMemoryGatewayClient implements GatewayClient {
 
 	#[Override]
 	public function downloadAttachmentBytes(string $gatewayMessageId, int $partId): string {
+		$this->attachmentDownloads[] = "$gatewayMessageId:$partId";
 		return $this->attachmentBytes["$gatewayMessageId:$partId"] ?? '';
 	}
 

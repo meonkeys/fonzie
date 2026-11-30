@@ -51,19 +51,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 										:src="attachmentSrc(attachment)"
 										class="nct__attachment-image">
 									<a
-										v-else-if="attachment.data"
+										v-else
 										:href="attachmentSrc(attachment)"
 										:download="attachment.name || 'attachment'"
 										class="nct__attachment-file">
 										{{ attachment.name || attachment.contentType }}
 									</a>
-									<button
-										v-else
-										type="button"
-										class="nct__attachment-download"
-										@click="downloadAttachment(attachment)">
-										Download {{ attachment.name || attachment.contentType }}
-									</button>
 								</template>
 							</div>
 							<span v-if="message.body" class="nct__message-body">{{ message.body }}</span>
@@ -340,14 +333,6 @@ export default {
 		attachmentSrc(attachment) {
 			return `data:${attachment.contentType};base64,${attachment.data}`
 		},
-
-		async downloadAttachment(attachment) {
-			await axios.post(generateUrl('/apps/nct/attachments/download'), {
-				gatewayMessageId: attachment.gatewayMessageId,
-				partId: attachment.partId,
-			})
-			await this.loadConversations()
-		},
 	},
 }
 </script>
@@ -486,8 +471,7 @@ export default {
 	display: block;
 }
 
-.nct__attachment-file,
-.nct__attachment-download {
+.nct__attachment-file {
 	display: inline-block;
 }
 

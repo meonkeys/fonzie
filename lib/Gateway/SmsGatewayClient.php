@@ -16,6 +16,7 @@ use AndroidSmsGateway\Domain\MessageBuilder;
 use AndroidSmsGateway\Domain\MmsAttachment;
 use AndroidSmsGateway\Domain\MmsMessage;
 use AndroidSmsGateway\Domain\Webhook;
+use AndroidSmsGateway\Enums\IncomingMessageType;
 use AndroidSmsGateway\Enums\WebhookDelivery;
 use AndroidSmsGateway\Enums\WebhookEvent;
 use DateTimeImmutable;
@@ -73,10 +74,13 @@ final class SmsGatewayClient implements GatewayClient {
 	public function fetchMessages(): array {
 		$messages = [];
 		foreach ($this->client()->ListInboxMessages(['includeAttachments' => true]) as $incoming) {
-			// Metadata only (name/contentType/size) -- no byte download here.
-			// Real content arrives via the "mms:downloaded" webhook instead;
-			// see WebhookController. The UI offers an on-demand download for
-			// whatever's left as a placeholder.
+			// The carrier's "you have an MMS" notice. Its content arrives
+			// separately as an MMS_DOWNLOADED message.
+			if ($incoming->Type() === IncomingMessageType::MMS) {
+				continue;
+			}
+
+			// Metadata only; MessageService downloads the bytes for new messages.
 			$attachments = array_values(array_map(
 				static fn (IncomingMessageAttachment $a) => new Attachment(
 					$a->ContentType(),

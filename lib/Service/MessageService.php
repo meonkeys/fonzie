@@ -69,15 +69,6 @@ final class MessageService {
 		return $message;
 	}
 
-	/**
-	 * Fetches one attachment's bytes on demand (e.g. the user clicking
-	 * "Download" on a placeholder left by the inbox poll) and persists them.
-	 */
-	public function downloadAttachment(string $gatewayMessageId, int $partId): void {
-		$base64Data = $this->gateway->downloadAttachmentBytes($gatewayMessageId, $partId);
-		$this->repository->updateAttachmentData($gatewayMessageId, $partId, $base64Data);
-	}
-
 	/** @return array<string, true> */
 	private function dedupeKeysOfKnownMessages(): array {
 		$known = [];
@@ -97,16 +88,39 @@ final class MessageService {
 			return false;
 		}
 
-		$this->repository->save($message);
+		$this->repository->save($this->withAttachmentsDownloaded($message));
 		$known[$key] = true;
 		return true;
 	}
 
+	private function withAttachmentsDownloaded(Message $message): Message {
+		$needsDownload = static fn (Attachment $a) => !$a->isDownloaded() && $a->gatewayMessageId !== null && $a->partId !== null;
+		if (array_filter($message->attachments, $needsDownload) === []) {
+			return $message;
+		}
+
+		$attachments = array_map(
+			fn (Attachment $a) => $needsDownload($a)
+				? new Attachment(
+					$a->contentType,
+					$a->name,
+					$this->gateway->downloadAttachmentBytes($a->gatewayMessageId, $a->partId),
+					$a->gatewayMessageId,
+					$a->partId,
+				)
+				: $a,
+			$message->attachments,
+		);
+
+		return new Message($message->address, $message->body, $message->direction, $message->sentAt, $attachments);
+	}
+
 	private function dedupeKey(Message $message): string {
-		// Folds attachment content in too, so two distinct MMS with the same
-		// timestamp/address and an empty text body don't collide.
+		// Folds attachments in too, so two distinct MMS with the same
+		// timestamp/address and an empty text body don't collide. Prefers the
+		// gateway's ID so a stored (downloaded) copy matches its inbox listing.
 		$attachmentFingerprint = implode(',', array_map(
-			static fn (Attachment $a) => $a->data !== null ? md5($a->data) : "$a->gatewayMessageId:$a->partId",
+			static fn (Attachment $a) => $a->gatewayMessageId !== null ? "$a->gatewayMessageId:$a->partId" : md5($a->data ?? ''),
 			$message->attachments,
 		));
 

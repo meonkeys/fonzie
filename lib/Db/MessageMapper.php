@@ -63,9 +63,4 @@ final class MessageMapper extends QBMapper implements MessageRepository {
 			$entities,
 		);
 	}
-
-	#[Override]
-	public function updateAttachmentData(string $gatewayMessageId, int $partId, string $base64Data): void {
-		$this->attachments->updateData($gatewayMessageId, $partId, $base64Data);
-	}
 }

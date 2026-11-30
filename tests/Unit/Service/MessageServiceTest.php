@@ -144,17 +144,31 @@ final class MessageServiceTest extends TestCase {
 		$this->assertSame([$first, $second], $repository->messages);
 	}
 
-	public function testDownloadingAnAttachmentFetchesBytesAndUpdatesTheRepository(): void {
+	public function testSyncingDownloadsAttachmentBytesBeforePersisting(): void {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();
+		$gateway->toFetch = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', null, 'msg-1', 2)])];
 		$gateway->attachmentBytes['msg-1:2'] = 'YWJj';
 		$service = new MessageService($repository, $gateway);
 
-		$service->downloadAttachment('msg-1', 2);
+		$service->syncInbox();
 
-		$this->assertSame(
-			[['gatewayMessageId' => 'msg-1', 'partId' => 2, 'base64Data' => 'YWJj']],
-			$repository->attachmentDataUpdates,
+		$this->assertEquals(
+			[new Attachment('image/jpeg', '123_1.jpeg', 'YWJj', 'msg-1', 2)],
+			$repository->messages[0]->attachments,
 		);
+	}
+
+	public function testSyncingDoesNotRedownloadAnAttachmentAlreadyStored(): void {
+		$repository = new InMemoryMessageRepository();
+		$repository->messages = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', 'YWJj', 'msg-1', 2)])];
+		$gateway = new InMemoryGatewayClient();
+		$gateway->toFetch = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', null, 'msg-1', 2)])];
+		$service = new MessageService($repository, $gateway);
+
+		$synced = $service->syncInbox();
+
+		$this->assertSame(0, $synced);
+		$this->assertSame([], $gateway->attachmentDownloads);
 	}
 }

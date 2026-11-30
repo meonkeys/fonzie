@@ -18,13 +18,12 @@ final class Attachment {
 		public readonly ?string $name,
 		/**
 		 * Base64-encoded bytes, same encoding SMSGate uses on the wire.
-		 * Null when we only know this attachment exists (from an inbox
-		 * listing) but haven't downloaded its bytes yet.
+		 * Null in an inbox listing, before MessageService downloads it.
 		 */
 		public readonly ?string $data,
 		/**
-		 * Needed to download later via GatewayClient::downloadAttachmentBytes().
-		 * Set whenever $data is null.
+		 * Needed to download via GatewayClient::downloadAttachmentBytes().
+		 * Set for incoming attachments.
 		 */
 		public readonly ?string $gatewayMessageId = null,
 		public readonly ?int $partId = null,

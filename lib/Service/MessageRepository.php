@@ -16,6 +16,4 @@ interface MessageRepository {
 
 	/** @return list<Message> */
 	public function findAll(): array;
-
-	public function updateAttachmentData(string $gatewayMessageId, int $partId, string $base64Data): void;
 }

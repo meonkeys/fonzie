@@ -60,13 +60,4 @@ final class AttachmentMapper extends QBMapper {
 
 		return $byMessageId;
 	}
-
-	public function updateData(string $gatewayMessageId, int $partId, string $base64Data): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('data', $qb->createNamedParameter($base64Data, IQueryBuilder::PARAM_LOB))
-			->where($qb->expr()->eq('gateway_message_id', $qb->createNamedParameter($gatewayMessageId)))
-			->andWhere($qb->expr()->eq('part_id', $qb->createNamedParameter($partId, IQueryBuilder::PARAM_INT)));
-		$qb->executeStatement();
-	}
 }
