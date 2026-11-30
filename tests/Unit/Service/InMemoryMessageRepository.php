@@ -20,6 +20,9 @@ final class InMemoryMessageRepository implements MessageRepository {
 	/** @var list<Message> */
 	public array $messages = [];
 
+	/** @var list<array{gatewayMessageId: string, partId: int, base64Data: string}> */
+	public array $attachmentDataUpdates = [];
+
 	#[Override]
 	public function save(Message $message): void {
 		$this->messages[] = $message;
@@ -28,5 +31,14 @@ final class InMemoryMessageRepository implements MessageRepository {
 	#[Override]
 	public function findAll(): array {
 		return $this->messages;
+	}
+
+	#[Override]
+	public function updateAttachmentData(string $gatewayMessageId, int $partId, string $base64Data): void {
+		$this->attachmentDataUpdates[] = [
+			'gatewayMessageId' => $gatewayMessageId,
+			'partId' => $partId,
+			'base64Data' => $base64Data,
+		];
 	}
 }

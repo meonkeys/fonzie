@@ -28,15 +28,17 @@ final class RegisterWebhook extends Command {
 	protected function configure(): void {
 		$this
 			->setName('nct:register-webhook')
-			->setDescription('Tells the phone to push incoming SMS to this Nextcloud instance in real time. Set gateway_url/login/password and webhook_signing_key (from the phone\'s SMSGate app: Settings > Webhooks > Signing Key) via occ config:app:set first.');
+			->setDescription('Tells the phone to push incoming SMS/MMS to this Nextcloud instance in real time. Set gateway_url/login/password and webhook_signing_key (from the phone\'s SMSGate app: Settings > Webhooks > Signing Key) via occ config:app:set first.');
 	}
 
 	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$callbackUrl = $this->urlGenerator->linkToRouteAbsolute('nct.webhook.receive');
-		$webhookId = $this->gateway->registerWebhook($callbackUrl);
+		$webhookIds = $this->gateway->registerWebhook($callbackUrl);
 
-		$output->writeln("Registered webhook $webhookId for $callbackUrl");
+		foreach ($webhookIds as $event => $webhookId) {
+			$output->writeln("Registered webhook $webhookId for $event -> $callbackUrl");
+		}
 
 		return 0;
 	}

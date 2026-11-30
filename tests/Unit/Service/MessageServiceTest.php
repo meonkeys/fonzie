@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Tests\Unit\Service;
 
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Direction;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Service\MessageService;
@@ -26,7 +27,7 @@ final class MessageServiceTest extends TestCase {
 		$this->assertSame('hi', $sent->body);
 		$this->assertSame(Direction::Outgoing, $sent->direction);
 		$this->assertSame([$sent], $repository->messages);
-		$this->assertSame([['address' => '+15551234567', 'body' => 'hi']], $gateway->sent);
+		$this->assertSame([['address' => '+15551234567', 'body' => 'hi', 'attachments' => []]], $gateway->sent);
 	}
 
 	public function testSendingNormalizesTheAddress(): void {
@@ -37,7 +38,7 @@ final class MessageServiceTest extends TestCase {
 		$sent = $service->sendMessage('(555) 123-4567', 'hi');
 
 		$this->assertSame('+15551234567', $sent->address);
-		$this->assertSame([['address' => '+15551234567', 'body' => 'hi']], $gateway->sent);
+		$this->assertSame([['address' => '+15551234567', 'body' => 'hi', 'attachments' => []]], $gateway->sent);
 	}
 
 	public function testListingGroupsWhatTheRepositoryHoldsWithoutTouchingTheGateway(): void {
@@ -102,5 +103,46 @@ final class MessageServiceTest extends TestCase {
 		$service->receiveMessage($known);
 
 		$this->assertSame([$known], $repository->messages);
+	}
+
+	public function testSendingWithAttachmentsPersistsAndForwardsThem(): void {
+		$repository = new InMemoryMessageRepository();
+		$gateway = new InMemoryGatewayClient();
+		$service = new MessageService($repository, $gateway);
+		$attachments = [new Attachment('image/jpeg', 'photo.jpg', 'YQ==')];
+
+		$sent = $service->sendMessage('+15551234567', '', $attachments);
+
+		$this->assertSame($attachments, $sent->attachments);
+		$this->assertSame([$sent], $repository->messages);
+		$this->assertSame($attachments, $gateway->sent[0]['attachments']);
+	}
+
+	public function testSyncingTreatsTwoAttachmentBearingMessagesWithTheSameEmptyBodyAndTimestampAsDistinct(): void {
+		$repository = new InMemoryMessageRepository();
+		$first = new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', 'a.jpg', 'YQ==')]);
+		$second = new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', 'b.jpg', 'Yg==')]);
+		$gateway = new InMemoryGatewayClient();
+		$gateway->toFetch = [$first, $second];
+		$service = new MessageService($repository, $gateway);
+
+		$synced = $service->syncInbox();
+
+		$this->assertSame(2, $synced);
+		$this->assertSame([$first, $second], $repository->messages);
+	}
+
+	public function testDownloadingAnAttachmentFetchesBytesAndUpdatesTheRepository(): void {
+		$repository = new InMemoryMessageRepository();
+		$gateway = new InMemoryGatewayClient();
+		$gateway->attachmentBytes['msg-1:2'] = 'YWJj';
+		$service = new MessageService($repository, $gateway);
+
+		$service->downloadAttachment('msg-1', 2);
+
+		$this->assertSame(
+			[['gatewayMessageId' => 'msg-1', 'partId' => 2, 'base64Data' => 'YWJj']],
+			$repository->attachmentDataUpdates,
+		);
 	}
 }

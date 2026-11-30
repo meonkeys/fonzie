@@ -11,6 +11,7 @@ namespace OCA\Nct\Controller;
 
 use AndroidSmsGateway\Domain\IncomingMessage;
 use OCA\Nct\Gateway\IncomingMessageMapper;
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Service\MessageService;
 use OCA\Nct\Webhook\WebhookSignature;
 use OCP\AppFramework\Controller;
@@ -60,21 +61,44 @@ final class WebhookController extends Controller {
 		}
 
 		$event = json_decode($rawBody);
-		if (!is_object($event) || ($event->event ?? null) !== 'sms:received') {
-			// Ack anything we didn't register for (e.g. system:ping) so the
-			// gateway doesn't keep retrying it.
+		if (!is_object($event)) {
 			return new DataResponse([]);
 		}
 
-		$payload = $event->payload;
-		$incoming = new IncomingMessage(
-			$payload->messageId,
-			'SMS',
-			$payload->sender,
-			$payload->message,
-			$payload->receivedAt,
-		);
-		$this->service->receiveMessage($this->mapper->toMessage($incoming));
+		switch ($event->event ?? null) {
+			case 'sms:received':
+				$payload = $event->payload;
+				$incoming = new IncomingMessage(
+					$payload->messageId,
+					'SMS',
+					$payload->sender,
+					$payload->message,
+					$payload->receivedAt,
+				);
+				$this->service->receiveMessage($this->mapper->toMessage($incoming));
+				break;
+
+			case 'mms:downloaded':
+				$payload = $event->payload;
+				$attachments = array_values(array_map(
+					static fn (object $a) => new Attachment($a->contentType, $a->name ?? null, $a->data ?? null, $payload->messageId, $a->partId),
+					$payload->attachments ?? [],
+				));
+				$incoming = new IncomingMessage(
+					$payload->messageId,
+					'MMS_DOWNLOADED',
+					$payload->sender,
+					$payload->body ?? $payload->subject ?? '',
+					$payload->receivedAt,
+				);
+				$this->service->receiveMessage($this->mapper->toMessage($incoming, $attachments));
+				break;
+
+			default:
+				// Ack anything we didn't register for (e.g. system:ping) so
+				// the gateway doesn't keep retrying it.
+				break;
+		}
 
 		return new DataResponse([]);
 	}

@@ -9,18 +9,24 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Service;
 
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Message;
 
 interface GatewayClient {
-	public function send(string $address, string $body): void;
+	/** @param list<Attachment> $attachments */
+	public function send(string $address, string $body, array $attachments = []): void;
 
 	/** @return list<Message> incoming messages */
 	public function fetchMessages(): array;
 
+	/** @return string base64-encoded attachment bytes */
+	public function downloadAttachmentBytes(string $gatewayMessageId, int $partId): string;
+
 	/**
-	 * Tells the phone to push "sms:received" events to $callbackUrl.
+	 * Tells the phone to push "sms:received" and "mms:downloaded" events to
+	 * $callbackUrl.
 	 *
-	 * @return string the gateway-assigned webhook ID
+	 * @return array<string, string> webhook event => gateway-assigned webhook ID
 	 */
-	public function registerWebhook(string $callbackUrl): string;
+	public function registerWebhook(string $callbackUrl): array;
 }

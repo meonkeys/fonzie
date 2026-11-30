@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace OCA\Nct\Model;
 
 /**
- * One SMS. Immutable: once built, nothing can change it.
+ * One SMS or MMS. Immutable: once built, nothing can change it.
  */
 final class Message {
 	public function __construct(
@@ -20,6 +20,8 @@ final class Message {
 		public readonly Direction $direction,
 		/** Unix timestamp, seconds. */
 		public readonly int $sentAt,
+		/** @var list<Attachment> */
+		public readonly array $attachments = [],
 	) {
 	}
 }

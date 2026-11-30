@@ -98,7 +98,8 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 - [ ] display sent message status (delivered/read, if/as available)
     - [x] note: requires 2-way access between nextcloud server and phone
     - [ ] check marks in lower-right, right of message timestamp
-- [ ] MMS support
+- [x] MMS support
+    - note: inline images arrive only via the webhook (`mms:downloaded`); without it registered, incoming MMS show a "Download" button instead
 - [ ] group text support
 - [ ] understand every line of code
 - [ ] review [tutorials/best practices](https://nextcloud.com/developer/#tutorials)

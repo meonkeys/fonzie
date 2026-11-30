@@ -44,7 +44,29 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 							{{ formatDaySeparator(message.sentAt) }}
 						</li>
 						<li :class="'nct__message--' + message.direction">
-							<span class="nct__message-body">{{ message.body }}</span>
+							<div v-if="message.attachments.length" class="nct__attachments">
+								<template v-for="(attachment, i) in message.attachments" :key="i">
+									<img
+										v-if="attachment.data && isImage(attachment)"
+										:src="attachmentSrc(attachment)"
+										class="nct__attachment-image">
+									<a
+										v-else-if="attachment.data"
+										:href="attachmentSrc(attachment)"
+										:download="attachment.name || 'attachment'"
+										class="nct__attachment-file">
+										{{ attachment.name || attachment.contentType }}
+									</a>
+									<button
+										v-else
+										type="button"
+										class="nct__attachment-download"
+										@click="downloadAttachment(attachment)">
+										Download {{ attachment.name || attachment.contentType }}
+									</button>
+								</template>
+							</div>
+							<span v-if="message.body" class="nct__message-body">{{ message.body }}</span>
 							<span class="nct__message-time">{{ formatTime(message.sentAt) }}</span>
 						</li>
 					</template>
@@ -61,14 +83,30 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				</p>
 
 				<form v-if="selectedAddress" class="nct__compose" @submit.prevent="send">
-					<textarea
-						ref="body"
-						v-model="draftBody"
-						placeholder="Message"
-						rows="1"
-						required
-						@keydown.enter.exact.prevent="send"
-						@input="growBody" />
+					<div class="nct__compose-fields">
+						<ul v-if="draftAttachments.length" class="nct__draft-attachments">
+							<li v-for="(attachment, i) in draftAttachments" :key="i">
+								{{ attachment.name }}
+								<button type="button" class="nct__remove-attachment" @click="removeDraftAttachment(i)">
+									✕
+								</button>
+							</li>
+						</ul>
+						<textarea
+							ref="body"
+							v-model="draftBody"
+							placeholder="Message"
+							rows="1"
+							@keydown.enter.exact.prevent="send"
+							@input="growBody" />
+					</div>
+					<input
+						ref="fileInput"
+						type="file"
+						multiple
+						class="nct__file-input"
+						title="Attach a file"
+						@change="onFilesSelected">
 					<NcButton type="submit">
 						Send
 					</NcButton>
@@ -103,6 +141,7 @@ export default {
 			newQuery: '',
 			showSuggestions: false,
 			draftBody: '',
+			draftAttachments: [],
 			loading: true,
 			sendError: null,
 			pollHandle: null,
@@ -153,7 +192,17 @@ export default {
 
 	methods: {
 		latestBody(conversation) {
-			return conversation.messages[conversation.messages.length - 1].body
+			const message = conversation.messages[conversation.messages.length - 1]
+			if (message.body) {
+				return message.body
+			}
+			if (message.attachments.length === 1) {
+				return `📎 ${message.attachments[0].name || message.attachments[0].contentType}`
+			}
+			if (message.attachments.length > 1) {
+				return `📎 ${message.attachments.length} attachments`
+			}
+			return ''
 		},
 
 		isNewDay(messages, index) {
@@ -227,18 +276,63 @@ export default {
 		},
 
 		async send() {
+			if (this.draftBody.trim() === '' && this.draftAttachments.length === 0) {
+				return
+			}
 			this.sendError = null
 			try {
 				await axios.post(generateUrl('/apps/nct/messages'), {
 					address: this.selectedAddress,
 					body: this.draftBody,
+					attachments: this.draftAttachments,
 				})
 			} catch (e) {
 				this.sendError = e.response?.data?.error ?? 'Failed to send message'
 				return
 			}
 			this.draftBody = ''
+			this.draftAttachments = []
+			if (this.$refs.fileInput) {
+				this.$refs.fileInput.value = ''
+			}
 			this.$nextTick(() => this.growBody())
+			await this.loadConversations()
+		},
+
+		async onFilesSelected(event) {
+			const files = Array.from(event.target.files)
+			this.draftAttachments = await Promise.all(files.map((file) => this.readFileAsAttachment(file)))
+		},
+
+		readFileAsAttachment(file) {
+			return new Promise((resolve, reject) => {
+				const reader = new FileReader()
+				reader.onload = () => {
+					const base64 = reader.result.split(',')[1]
+					resolve({ contentType: file.type || 'application/octet-stream', name: file.name, data: base64 })
+				}
+				reader.onerror = () => reject(reader.error)
+				reader.readAsDataURL(file)
+			})
+		},
+
+		removeDraftAttachment(index) {
+			this.draftAttachments.splice(index, 1)
+		},
+
+		isImage(attachment) {
+			return attachment.contentType.startsWith('image/')
+		},
+
+		attachmentSrc(attachment) {
+			return `data:${attachment.contentType};base64,${attachment.data}`
+		},
+
+		async downloadAttachment(attachment) {
+			await axios.post(generateUrl('/apps/nct/attachments/download'), {
+				gatewayMessageId: attachment.gatewayMessageId,
+				partId: attachment.partId,
+			})
 			await this.loadConversations()
 		},
 	},
@@ -363,6 +457,25 @@ export default {
 	color: var(--color-error-text);
 }
 
+.nct__attachments {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-bottom: 4px;
+}
+
+.nct__attachment-image {
+	max-width: 100%;
+	max-height: 300px;
+	border-radius: 4px;
+	display: block;
+}
+
+.nct__attachment-file,
+.nct__attachment-download {
+	display: inline-block;
+}
+
 .nct__compose {
 	display: flex;
 	align-items: flex-end;
@@ -370,12 +483,41 @@ export default {
 	margin-top: 12px;
 }
 
-.nct__compose textarea {
+.nct__compose-fields {
 	flex: 1;
+}
+
+.nct__draft-attachments {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 4px;
+}
+
+.nct__draft-attachments li {
+	background-color: var(--color-background-dark);
+	border-radius: var(--border-radius);
+	padding: 2px 6px;
+	font-size: 0.85em;
+}
+
+.nct__remove-attachment {
+	border: none;
+	background: none;
+	cursor: pointer;
+	margin-left: 4px;
+}
+
+.nct__compose textarea {
+	width: 100%;
 	resize: none;
 	max-height: 200px;
 	overflow-y: auto;
 	line-height: 1.4;
 	padding: 6px 10px;
+}
+
+.nct__file-input {
+	max-width: 160px;
 }
 </style>

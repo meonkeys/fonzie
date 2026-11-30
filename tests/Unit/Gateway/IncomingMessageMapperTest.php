@@ -11,6 +11,7 @@ namespace OCA\Nct\Tests\Unit\Gateway;
 
 use AndroidSmsGateway\Domain\IncomingMessage;
 use OCA\Nct\Gateway\IncomingMessageMapper;
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Direction;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -54,6 +55,22 @@ final class IncomingMessageMapperTest extends TestCase {
 		$this->assertSame('+999999999999', $message->address);
 		$this->assertStringContainsString('error retrieving message', $message->body);
 		$this->assertSame(Direction::Incoming, $message->direction);
+	}
+
+	public function testPassesAttachmentsThroughUnchanged(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$mapper = new IncomingMessageMapper($logger);
+		$attachments = [new Attachment('image/jpeg', 'photo.jpg', null, 'msg-1', 2)];
+
+		$message = $mapper->toMessage(new IncomingMessage(
+			id: 'abc',
+			type: 'MMS',
+			sender: '(555) 555-0199',
+			contentPreview: 'a photo',
+			createdAt: '2026-11-18T10:00:00Z',
+		), $attachments);
+
+		$this->assertSame($attachments, $message->attachments);
 	}
 
 	public function testTwoFetchesOfTheSameBadMessageProduceIdenticalStubs(): void {

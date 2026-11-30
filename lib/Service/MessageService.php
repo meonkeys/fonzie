@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Service;
 
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Conversation;
 use OCA\Nct\Model\ConversationGrouper;
 use OCA\Nct\Model\Direction;
@@ -54,12 +55,22 @@ final class MessageService {
 		$this->receiveIfNew($message, $known);
 	}
 
-	public function sendMessage(string $address, string $body): Message {
+	/** @param list<Attachment> $attachments */
+	public function sendMessage(string $address, string $body, array $attachments = []): Message {
 		$address = PhoneNumber::normalize($address);
-		$this->gateway->send($address, $body);
-		$message = new Message($address, $body, Direction::Outgoing, time());
+		$this->gateway->send($address, $body, $attachments);
+		$message = new Message($address, $body, Direction::Outgoing, time(), $attachments);
 		$this->repository->save($message);
 		return $message;
+	}
+
+	/**
+	 * Fetches one attachment's bytes on demand (e.g. the user clicking
+	 * "Download" on a placeholder left by the inbox poll) and persists them.
+	 */
+	public function downloadAttachment(string $gatewayMessageId, int $partId): void {
+		$base64Data = $this->gateway->downloadAttachmentBytes($gatewayMessageId, $partId);
+		$this->repository->updateAttachmentData($gatewayMessageId, $partId, $base64Data);
 	}
 
 	/** @return array<string, true> */
@@ -87,6 +98,13 @@ final class MessageService {
 	}
 
 	private function dedupeKey(Message $message): string {
-		return "$message->address|$message->sentAt|$message->body";
+		// Folds attachment content in too, so two distinct MMS with the same
+		// timestamp/address and an empty text body don't collide.
+		$attachmentFingerprint = implode(',', array_map(
+			static fn (Attachment $a) => $a->data !== null ? md5($a->data) : "$a->gatewayMessageId:$a->partId",
+			$message->attachments,
+		));
+
+		return "$message->address|$message->sentAt|$message->body|$attachmentFingerprint";
 	}
 }

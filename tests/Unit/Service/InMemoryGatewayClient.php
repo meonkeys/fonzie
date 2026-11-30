@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Tests\Unit\Service;
 
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Service\GatewayClient;
 use Override;
@@ -17,15 +18,18 @@ use Override;
  * Test double: no network, no phone.
  */
 final class InMemoryGatewayClient implements GatewayClient {
-	/** @var list<array{address: string, body: string}> */
+	/** @var list<array{address: string, body: string, attachments: list<Attachment>}> */
 	public array $sent = [];
 
 	/** @var list<Message> */
 	public array $toFetch = [];
 
+	/** @var array<string, string> gatewayMessageId:partId => base64 data to return */
+	public array $attachmentBytes = [];
+
 	#[Override]
-	public function send(string $address, string $body): void {
-		$this->sent[] = ['address' => $address, 'body' => $body];
+	public function send(string $address, string $body, array $attachments = []): void {
+		$this->sent[] = ['address' => $address, 'body' => $body, 'attachments' => $attachments];
 	}
 
 	#[Override]
@@ -34,7 +38,12 @@ final class InMemoryGatewayClient implements GatewayClient {
 	}
 
 	#[Override]
-	public function registerWebhook(string $callbackUrl): string {
-		return 'webhook-id';
+	public function downloadAttachmentBytes(string $gatewayMessageId, int $partId): string {
+		return $this->attachmentBytes["$gatewayMessageId:$partId"] ?? '';
+	}
+
+	#[Override]
+	public function registerWebhook(string $callbackUrl): array {
+		return ['sms:received' => 'webhook-id-sms', 'mms:downloaded' => 'webhook-id-mms'];
 	}
 }

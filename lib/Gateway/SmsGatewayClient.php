@@ -10,9 +10,13 @@ declare(strict_types=1);
 namespace OCA\Nct\Gateway;
 
 use AndroidSmsGateway\Client;
+use AndroidSmsGateway\Domain\IncomingMessageAttachment;
 use AndroidSmsGateway\Domain\MessageBuilder;
+use AndroidSmsGateway\Domain\MmsAttachment;
+use AndroidSmsGateway\Domain\MmsMessage;
 use AndroidSmsGateway\Domain\Webhook;
 use AndroidSmsGateway\Enums\WebhookEvent;
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Service\GatewayClient;
 use OCP\IAppConfig;
@@ -36,9 +40,22 @@ final class SmsGatewayClient implements GatewayClient {
 	) {
 	}
 
+	/** @param list<Attachment> $attachments */
 	#[Override]
-	public function send(string $address, string $body): void {
-		$message = (new MessageBuilder($body, [$address]))->build();
+	public function send(string $address, string $body, array $attachments = []): void {
+		if ($attachments !== []) {
+			$mms = new MmsMessage(
+				null,
+				$body !== '' ? $body : null,
+				array_map(
+					static fn (Attachment $a) => new MmsAttachment($a->contentType, $a->data ?? '', $a->name),
+					$attachments,
+				),
+			);
+			$message = (new MessageBuilder($mms, [$address]))->build();
+		} else {
+			$message = (new MessageBuilder($body, [$address]))->build();
+		}
 
 		try {
 			$this->client()->SendMessage($message);
@@ -51,18 +68,46 @@ final class SmsGatewayClient implements GatewayClient {
 	#[Override]
 	public function fetchMessages(): array {
 		$messages = [];
-		foreach ($this->client()->ListInboxMessages() as $incoming) {
-			$messages[] = $this->mapper->toMessage($incoming);
+		foreach ($this->client()->ListInboxMessages(['includeAttachments' => true]) as $incoming) {
+			// Metadata only (name/contentType/size) -- no byte download here.
+			// Real content arrives via the "mms:downloaded" webhook instead;
+			// see WebhookController. The UI offers an on-demand download for
+			// whatever's left as a placeholder.
+			$attachments = array_values(array_map(
+				static fn (IncomingMessageAttachment $a) => new Attachment(
+					$a->ContentType(),
+					$a->Name(),
+					null,
+					$incoming->ID(),
+					$a->PartId(),
+				),
+				$incoming->Attachments() ?? [],
+			));
+			$messages[] = $this->mapper->toMessage($incoming, $attachments);
 		}
 
 		return $messages;
 	}
 
 	#[Override]
-	public function registerWebhook(string $callbackUrl): string {
-		$webhook = $this->client()->RegisterWebhook(new Webhook(WebhookEvent::SMS_RECEIVED(), $callbackUrl));
+	public function downloadAttachmentBytes(string $gatewayMessageId, int $partId): string {
+		try {
+			return base64_encode($this->client()->DownloadAttachment($gatewayMessageId, $partId));
+		} catch (NetworkExceptionInterface $e) {
+			throw new RuntimeException('SMSGate is unreachable', 0, $e);
+		}
+	}
 
-		return $webhook->ID() ?? '';
+	/** @return array<string, string> */
+	#[Override]
+	public function registerWebhook(string $callbackUrl): array {
+		$sms = $this->client()->RegisterWebhook(new Webhook(WebhookEvent::SMS_RECEIVED(), $callbackUrl));
+		$mms = $this->client()->RegisterWebhook(new Webhook(WebhookEvent::MMS_DOWNLOADED(), $callbackUrl));
+
+		return [
+			WebhookEvent::SMS_RECEIVED => $sms->ID() ?? '',
+			WebhookEvent::MMS_DOWNLOADED => $mms->ID() ?? '',
+		];
 	}
 
 	private function client(): Client {

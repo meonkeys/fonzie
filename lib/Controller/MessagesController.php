@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Controller;
 
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Service\MessageService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -27,15 +28,23 @@ final class MessagesController extends Controller {
 		parent::__construct($appName, $request);
 	}
 
+	/**
+	 * @param list<array{contentType: string, name?: string, data: string}> $attachments
+	 */
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'POST', url: '/messages')]
-	public function create(string $address, string $body): DataResponse {
-		if ($address === '' || $body === '') {
-			return new DataResponse(['error' => 'address and body are required'], Http::STATUS_BAD_REQUEST);
+	public function create(string $address, string $body, array $attachments = []): DataResponse {
+		if ($address === '' || ($body === '' && $attachments === [])) {
+			return new DataResponse(['error' => 'address and (body or an attachment) are required'], Http::STATUS_BAD_REQUEST);
 		}
 
+		$attachments = array_map(
+			static fn (array $a) => new Attachment($a['contentType'], $a['name'] ?? null, $a['data']),
+			$attachments,
+		);
+
 		try {
-			return new DataResponse($this->service->sendMessage($address, $body));
+			return new DataResponse($this->service->sendMessage($address, $body, $attachments));
 		} catch (RuntimeException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
 		}

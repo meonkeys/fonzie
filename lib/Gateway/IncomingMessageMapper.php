@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Nct\Gateway;
 
 use AndroidSmsGateway\Domain\IncomingMessage;
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Direction;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Model\PhoneNumber;
@@ -21,7 +22,8 @@ final class IncomingMessageMapper {
 	) {
 	}
 
-	public function toMessage(IncomingMessage $incoming): Message {
+	/** @param list<Attachment> $attachments */
+	public function toMessage(IncomingMessage $incoming, array $attachments = []): Message {
 		$address = PhoneNumber::normalize($incoming->Sender());
 		$sentAt = strtotime($incoming->CreatedAt());
 
@@ -43,6 +45,6 @@ final class IncomingMessageMapper {
 			);
 		}
 
-		return new Message($address, $incoming->ContentPreview(), Direction::Incoming, $sentAt);
+		return new Message($address, $incoming->ContentPreview(), Direction::Incoming, $sentAt, $attachments);
 	}
 }
