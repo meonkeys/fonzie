@@ -101,6 +101,7 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
 - [x] MMS support
     - note: inline images arrive only via the webhook (`mms:downloaded`); without it registered, incoming MMS show a "Download" button instead
 - [ ] group text support
+    - [ ] [might not be possible with SMSGate](https://github.com/capcom6/android-sms-gateway/discussions/496)
 - [x] understand every line of code
 - [ ] review [tutorials/best practices](https://nextcloud.com/developer/#tutorials)
 - [ ] add /inbox/refresh (e.g. sync last *n* messages from android storage to SMSGate's /inbox -- maybe app was offline for a while)
