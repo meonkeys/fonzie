@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <name>NCT</name>
     <summary>Send and receive your phone's text messages from Nextcloud</summary>
     <description>Read and reply to text messages on your Android phone via Nextcloud.</description>
-    <version>0.3.0</version>
+    <version>0.3.1</version>
     <licence>AGPL-3.0-or-later</licence>
     <author mail="haircut@gmail.com" homepage="https://adammonsen.com">Adam Monsen</author>
     <namespace>Nct</namespace>
