@@ -25,6 +25,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<UnusedProperty errorLevel="suppress" />
 		<PossiblyUnusedMethod errorLevel="suppress" />
 		<PossiblyUnusedProperty errorLevel="suppress" />
+		<UnusedParam>
+			<errorLevel type="suppress">
+				<!-- Implements all of ILockingProvider but only models exclusive locks. -->
+				<file name="tests/Unit/Service/InMemoryLockingProvider.php" />
+			</errorLevel>
+		</UnusedParam>
 		<InvalidDocblock>
 			<errorLevel type="suppress">
 				<!-- Upstream bug in the nextcloud/ocp stub package, not our code. -->

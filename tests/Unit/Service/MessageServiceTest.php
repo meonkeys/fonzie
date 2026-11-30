@@ -14,12 +14,13 @@ use OCA\Nct\Model\Direction;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Service\MessageService;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class MessageServiceTest extends TestCase {
 	public function testSendingPersistsAndReturnsAnOutgoingMessage(): void {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 
 		$sent = $service->sendMessage('+15551234567', 'hi');
 
@@ -33,7 +34,7 @@ final class MessageServiceTest extends TestCase {
 	public function testSendingNormalizesTheAddress(): void {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 
 		$sent = $service->sendMessage('(555) 123-4567', 'hi');
 
@@ -43,7 +44,7 @@ final class MessageServiceTest extends TestCase {
 
 	public function testRefreshingAsksTheGatewayToReimportTheLast48Hours(): void {
 		$gateway = new InMemoryGatewayClient();
-		$service = new MessageService(new InMemoryMessageRepository(), $gateway);
+		$service = new MessageService(new InMemoryMessageRepository(), $gateway, new InMemoryLockingProvider());
 
 		$service->refreshGatewayInbox();
 
@@ -61,7 +62,7 @@ final class MessageServiceTest extends TestCase {
 		];
 		$gateway = new InMemoryGatewayClient();
 		$gateway->incomingToFetch = [new Message('+19999999999', 'should not appear', Direction::Incoming, 999)];
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 
 		$conversations = $service->listConversations();
 
@@ -74,7 +75,7 @@ final class MessageServiceTest extends TestCase {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();
 		$gateway->incomingToFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 300)];
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 
 		$synced = $service->syncMessages();
 
@@ -88,7 +89,7 @@ final class MessageServiceTest extends TestCase {
 		$repository->messages = [$known];
 		$gateway = new InMemoryGatewayClient();
 		$gateway->incomingToFetch = [$known];
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 
 		$synced = $service->syncMessages();
 
@@ -98,7 +99,7 @@ final class MessageServiceTest extends TestCase {
 
 	public function testReceivingANewMessagePersistsIt(): void {
 		$repository = new InMemoryMessageRepository();
-		$service = new MessageService($repository, new InMemoryGatewayClient());
+		$service = new MessageService($repository, new InMemoryGatewayClient(), new InMemoryLockingProvider());
 		$message = new Message('+15551234567', 'pushed via webhook', Direction::Incoming, 400);
 
 		$service->receiveMessage($message);
@@ -110,7 +111,7 @@ final class MessageServiceTest extends TestCase {
 		$repository = new InMemoryMessageRepository();
 		$known = new Message('+15551234567', 'already here', Direction::Incoming, 300);
 		$repository->messages = [$known];
-		$service = new MessageService($repository, new InMemoryGatewayClient());
+		$service = new MessageService($repository, new InMemoryGatewayClient(), new InMemoryLockingProvider());
 
 		$service->receiveMessage($known);
 
@@ -120,7 +121,7 @@ final class MessageServiceTest extends TestCase {
 	public function testSendingWithAttachmentsPersistsAndForwardsThem(): void {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 		$attachments = [new Attachment('image/jpeg', 'photo.jpg', 'YQ==')];
 
 		$sent = $service->sendMessage('+15551234567', '', $attachments);
@@ -136,7 +137,7 @@ final class MessageServiceTest extends TestCase {
 		$second = new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', 'b.jpg', 'Yg==')]);
 		$gateway = new InMemoryGatewayClient();
 		$gateway->incomingToFetch = [$first, $second];
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 
 		$synced = $service->syncMessages();
 
@@ -149,7 +150,7 @@ final class MessageServiceTest extends TestCase {
 		$gateway = new InMemoryGatewayClient();
 		$gateway->incomingToFetch = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', null, 'msg-1', 2)])];
 		$gateway->attachmentBytes['msg-1:2'] = 'YWJj';
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 
 		$service->syncMessages();
 
@@ -164,7 +165,7 @@ final class MessageServiceTest extends TestCase {
 		$repository->messages = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', 'YWJj', 'msg-1', 2)])];
 		$gateway = new InMemoryGatewayClient();
 		$gateway->incomingToFetch = [new Message('+15551234567', '', Direction::Incoming, 300, [new Attachment('image/jpeg', '123_1.jpeg', null, 'msg-1', 2)])];
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 
 		$synced = $service->syncMessages();
 
@@ -180,7 +181,7 @@ final class MessageServiceTest extends TestCase {
 		];
 		$gateway = new InMemoryGatewayClient();
 		$gateway->incomingToFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 100)];
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 
 		$flushed = $service->flushMessages();
 		$synced = $service->syncMessages();
@@ -192,7 +193,7 @@ final class MessageServiceTest extends TestCase {
 
 	public function testSendingRemembersTheGatewaysIdForTheMessage(): void {
 		$repository = new InMemoryMessageRepository();
-		$service = new MessageService($repository, new InMemoryGatewayClient());
+		$service = new MessageService($repository, new InMemoryGatewayClient(), new InMemoryLockingProvider());
 
 		$sent = $service->sendMessage('+15551234567', 'hi');
 
@@ -203,7 +204,7 @@ final class MessageServiceTest extends TestCase {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();
 		$gateway->sentToFetch = [new Message('+15551234567', 'sent from phone', Direction::Outgoing, 300, [], 'gw-9')];
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 
 		$synced = $service->syncMessages();
 
@@ -214,7 +215,7 @@ final class MessageServiceTest extends TestCase {
 	public function testSyncingDoesNotDuplicateAMessageSentFromNextcloud(): void {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();
-		$service = new MessageService($repository, $gateway);
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
 		$sent = $service->sendMessage('+15551234567', 'hi');
 		// The phone timestamps it a little differently than Nextcloud did.
 		$gateway->sentToFetch = [new Message('+15551234567', 'hi', Direction::Outgoing, $sent->sentAt + 2, [], $sent->gatewayId)];
@@ -223,5 +224,39 @@ final class MessageServiceTest extends TestCase {
 
 		$this->assertSame(0, $synced);
 		$this->assertSame([$sent], $repository->messages);
+	}
+
+	public function testASyncStartedWhileAnotherIsRunningStoresNothing(): void {
+		$repository = new InMemoryMessageRepository();
+		$gateway = new InMemoryGatewayClient();
+		$gateway->incomingToFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 300)];
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
+		$concurrentSynced = null;
+		$gateway->duringFetch = function () use ($service, &$concurrentSynced): void {
+			$concurrentSynced = $service->syncMessages();
+		};
+
+		$synced = $service->syncMessages();
+
+		$this->assertSame(0, $concurrentSynced);
+		$this->assertSame(1, $synced);
+		$this->assertCount(1, $repository->messages);
+	}
+
+	public function testAFailedSyncDoesNotBlockTheNextOne(): void {
+		$repository = new InMemoryMessageRepository();
+		$gateway = new InMemoryGatewayClient();
+		$gateway->incomingToFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 300)];
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
+		$gateway->fetchError = new RuntimeException('phone is off');
+		try {
+			$service->syncMessages();
+		} catch (RuntimeException) {
+		}
+		$gateway->fetchError = null;
+
+		$synced = $service->syncMessages();
+
+		$this->assertSame(1, $synced);
 	}
 }

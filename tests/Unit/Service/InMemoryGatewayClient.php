@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Tests\Unit\Service;
 
+use Closure;
 use DateTimeImmutable;
 use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Message;
@@ -31,6 +32,9 @@ final class InMemoryGatewayClient implements GatewayClient {
 
 	public ?Throwable $fetchError = null;
 
+	/** Runs once, mid-fetch, e.g. to simulate a concurrent request. */
+	public ?Closure $duringFetch = null;
+
 	/** @var list<array{since: DateTimeImmutable, until: DateTimeImmutable}> */
 	public array $refreshes = [];
 
@@ -50,6 +54,11 @@ final class InMemoryGatewayClient implements GatewayClient {
 	public function fetchIncomingMessages(): array {
 		if ($this->fetchError !== null) {
 			throw $this->fetchError;
+		}
+		if ($this->duringFetch !== null) {
+			$duringFetch = $this->duringFetch;
+			$this->duringFetch = null;
+			$duringFetch();
 		}
 		return $this->incomingToFetch;
 	}

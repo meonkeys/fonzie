@@ -16,11 +16,16 @@ use OCA\Nct\Model\ConversationGrouper;
 use OCA\Nct\Model\Direction;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Model\PhoneNumber;
+use OCP\Lock\ILockingProvider;
+use OCP\Lock\LockedException;
 
 final class MessageService {
+	private const string SYNC_LOCK = 'nct/sync';
+
 	public function __construct(
 		private readonly MessageRepository $repository,
 		private readonly GatewayClient $gateway,
+		private readonly ILockingProvider $lock,
 	) {
 	}
 
@@ -31,20 +36,32 @@ final class MessageService {
 
 	/**
 	 * Pulls the gateway's incoming and sent messages and persists anything new.
+	 * Skipped if another sync is already running: both would read the same
+	 * "already stored" snapshot and save everything twice.
 	 *
 	 * @return int how many new messages were persisted
 	 */
 	public function syncMessages(): int {
-		$known = $this->dedupeKeysOfKnownMessages();
-		$synced = 0;
-		$fetched = [...$this->gateway->fetchIncomingMessages(), ...$this->gateway->fetchSentMessages()];
-		foreach ($fetched as $message) {
-			if ($this->receiveIfNew($message, $known)) {
-				$synced++;
-			}
+		try {
+			$this->lock->acquireLock(self::SYNC_LOCK, ILockingProvider::LOCK_EXCLUSIVE);
+		} catch (LockedException) {
+			return 0;
 		}
 
-		return $synced;
+		try {
+			$known = $this->dedupeKeysOfKnownMessages();
+			$synced = 0;
+			$fetched = [...$this->gateway->fetchIncomingMessages(), ...$this->gateway->fetchSentMessages()];
+			foreach ($fetched as $message) {
+				if ($this->receiveIfNew($message, $known)) {
+					$synced++;
+				}
+			}
+
+			return $synced;
+		} finally {
+			$this->lock->releaseLock(self::SYNC_LOCK, ILockingProvider::LOCK_EXCLUSIVE);
+		}
 	}
 
 	/** @return int how many messages were deleted */

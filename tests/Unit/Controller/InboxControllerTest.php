@@ -15,6 +15,7 @@ use OCA\Nct\Model\Message;
 use OCA\Nct\Service\ContactLookup;
 use OCA\Nct\Service\MessageService;
 use OCA\Nct\Tests\Unit\Service\InMemoryGatewayClient;
+use OCA\Nct\Tests\Unit\Service\InMemoryLockingProvider;
 use OCA\Nct\Tests\Unit\Service\InMemoryMessageRepository;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -35,7 +36,7 @@ final class InboxControllerTest extends TestCase {
 		$this->controller = new InboxController(
 			'nct',
 			$this->createStub(IRequest::class),
-			new MessageService($this->repository, $this->gateway),
+			new MessageService($this->repository, $this->gateway, new InMemoryLockingProvider()),
 			$this->createStub(ContactLookup::class),
 			new NullLogger(),
 		);
