@@ -19,11 +19,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <nextcloud min-version="34" max-version="36"/>
     </dependencies>
     <commands>
-        <command>OCA\Nct\Command\RegisterWebhook</command>
         <command>OCA\Nct\Command\RefreshContacts</command>
         <command>OCA\Nct\Command\InspectContactsCache</command>
         <command>OCA\Nct\Command\FlushMessages</command>
-        <command>OCA\Nct\Command\SyncMessages</command>
     </commands>
     <navigations>
         <navigation>

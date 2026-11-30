@@ -88,9 +88,4 @@ final class InMemoryGatewayClient implements GatewayClient {
 		$this->attachmentDownloads[] = "$gatewayMessageId:$partId";
 		return $this->attachmentBytes["$gatewayMessageId:$partId"] ?? '';
 	}
-
-	#[Override]
-	public function registerWebhook(string $callbackUrl): array {
-		return ['sms:received' => 'webhook-id-sms', 'mms:downloaded' => 'webhook-id-mms'];
-	}
 }

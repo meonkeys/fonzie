@@ -14,10 +14,8 @@ use AndroidSmsGateway\Domain\IncomingMessageAttachment;
 use AndroidSmsGateway\Domain\MessageBuilder;
 use AndroidSmsGateway\Domain\MmsAttachment;
 use AndroidSmsGateway\Domain\MmsMessage;
-use AndroidSmsGateway\Domain\Webhook;
 use AndroidSmsGateway\Enums\IncomingMessageType;
 use AndroidSmsGateway\Enums\WebhookDelivery;
-use AndroidSmsGateway\Enums\WebhookEvent;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Nct\Model\Attachment;
@@ -110,8 +108,7 @@ final class SmsGatewayClient implements GatewayClient {
 
 	#[Override]
 	public function refreshInbox(DateTimeImmutable $since, DateTimeImmutable $until): void {
-		// Webhooks off: the message sync on page load picks these up, and a
-		// webhook per re-imported message would just duplicate that work.
+		// NCT polls; it doesn't receive webhooks.
 		$request = new InboxRefreshRequest(
 			null,
 			$since->format(DateTimeInterface::RFC3339_EXTENDED),
@@ -134,18 +131,6 @@ final class SmsGatewayClient implements GatewayClient {
 		} catch (NetworkExceptionInterface $e) {
 			throw new RuntimeException('SMSGate is unreachable', 0, $e);
 		}
-	}
-
-	/** @return array<string, string> */
-	#[Override]
-	public function registerWebhook(string $callbackUrl): array {
-		$sms = $this->client()->RegisterWebhook(new Webhook(WebhookEvent::SMS_RECEIVED(), $callbackUrl));
-		$mms = $this->client()->RegisterWebhook(new Webhook(WebhookEvent::MMS_DOWNLOADED(), $callbackUrl));
-
-		return [
-			WebhookEvent::SMS_RECEIVED => $sms->ID() ?? '',
-			WebhookEvent::MMS_DOWNLOADED => $mms->ID() ?? '',
-		];
 	}
 
 	private function client(): RawSentMessagesClient {

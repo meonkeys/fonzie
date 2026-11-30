@@ -27,14 +27,7 @@ Use NCT only on a private/secure network.
     ```
 1. install NCT on Nextcloud server
 
-Incoming messages arrive two ways:
-- the NCT page pulls from the gateway while you have it open.
-- (optional, for real-time delivery) a webhook the gateway calls directly:
-    ```
-    occ config:app:set --sensitive nct webhook_signing_key --value="<SMSGate app: Settings > Webhooks > Signing Key>"
-    occ nct:register-webhook
-    ```
-    SMSGate only allows plain HTTP webhook delivery to the phone's own `127.0.0.1`; anywhere else (i.e. your actual Nextcloud server) requires HTTPS with a certificate the phone trusts. If that's not set up, skip this step -- the open NCT page still picks up new messages within ~15 seconds.
+The NCT page pulls messages from the gateway (received, and sent from the phone itself) while you have it open.
 
 Conversations are labelled with a contact name if one matches, via a cache you refresh on demand (it won't pick up contact changes on its own):
 ```
@@ -45,16 +38,9 @@ To check what's actually cached (the value is lazy-loaded, so `occ config:app:ge
 occ nct:inspect-contacts-cache <nextcloud-username>
 ```
 
-Opening the NCT page also pulls messages you sent from the phone itself (text only; sent MMS aren't pulled).
-To pull without opening the page:
-```
-occ nct:sync-messages
-```
-
-To start over from what the phone still has (anything SMSGate has already pruned is lost):
+To start over from what the phone still has (anything SMSGate has already pruned is lost), run this, then open the NCT page:
 ```
 occ nct:flush-messages
-occ nct:sync-messages
 ```
 
 ### Usage
@@ -111,7 +97,6 @@ Consider [this ATO advice](https://allthingsopen.org/articles/open-source-ai-con
     - [x] note: requires 2-way access between nextcloud server and phone
     - [ ] check marks in lower-right, right of message timestamp
 - [x] MMS support
-    - note: inline images arrive only via the webhook (`mms:downloaded`); without it registered, incoming MMS show a "Download" button instead
 - [ ] group text support
     - [ ] [might not be possible with SMSGate](https://github.com/capcom6/android-sms-gateway/discussions/496)
 - [x] understand every line of code

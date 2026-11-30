@@ -97,27 +97,6 @@ final class MessageServiceTest extends TestCase {
 		$this->assertSame([$known], $repository->messages);
 	}
 
-	public function testReceivingANewMessagePersistsIt(): void {
-		$repository = new InMemoryMessageRepository();
-		$service = new MessageService($repository, new InMemoryGatewayClient(), new InMemoryLockingProvider());
-		$message = new Message('+15551234567', 'pushed via webhook', Direction::Incoming, 400);
-
-		$service->receiveMessage($message);
-
-		$this->assertSame([$message], $repository->messages);
-	}
-
-	public function testReceivingAnAlreadyKnownMessageDoesNotDuplicateIt(): void {
-		$repository = new InMemoryMessageRepository();
-		$known = new Message('+15551234567', 'already here', Direction::Incoming, 300);
-		$repository->messages = [$known];
-		$service = new MessageService($repository, new InMemoryGatewayClient(), new InMemoryLockingProvider());
-
-		$service->receiveMessage($known);
-
-		$this->assertSame([$known], $repository->messages);
-	}
-
 	public function testSendingWithAttachmentsPersistsAndForwardsThem(): void {
 		$repository = new InMemoryMessageRepository();
 		$gateway = new InMemoryGatewayClient();

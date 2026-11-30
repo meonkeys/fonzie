@@ -37,12 +37,4 @@ interface GatewayClient {
 
 	/** @return string base64-encoded attachment bytes */
 	public function downloadAttachmentBytes(string $gatewayMessageId, int $partId): string;
-
-	/**
-	 * Tells the phone to push "sms:received" and "mms:downloaded" events to
-	 * $callbackUrl.
-	 *
-	 * @return array<string, string> webhook event => gateway-assigned webhook ID
-	 */
-	public function registerWebhook(string $callbackUrl): array;
 }

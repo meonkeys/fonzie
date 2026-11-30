@@ -28,7 +28,7 @@ final class FlushMessages extends Command {
 	protected function configure(): void {
 		$this
 			->setName('nct:flush-messages')
-			->setDescription('Deletes every message and attachment stored in Nextcloud. Messages the phone\'s SMSGate still has can be pulled back with occ nct:sync-messages; older ones are gone for good.');
+			->setDescription('Deletes every message and attachment stored in Nextcloud. Messages the phone\'s SMSGate still has are pulled back the next time the NCT page is opened; older ones are gone for good.');
 	}
 
 	#[Override]

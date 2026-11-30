@@ -78,15 +78,6 @@ final class MessageService {
 		$this->gateway->refreshInbox($until->modify('-48 hours'), $until);
 	}
 
-	/**
-	 * Persists a single already-built message, e.g. one pushed by the
-	 * webhook receiver. Dedupes the same way syncMessages() does.
-	 */
-	public function receiveMessage(Message $message): void {
-		$known = $this->dedupeKeysOf($this->repository->findAll());
-		$this->receiveIfNew($message, $known);
-	}
-
 	/** @param list<Attachment> $attachments */
 	public function sendMessage(string $address, string $body, array $attachments = []): Message {
 		$address = PhoneNumber::normalize($address);
