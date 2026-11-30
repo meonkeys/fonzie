@@ -465,8 +465,10 @@ export default {
 }
 
 .nct__attachment-image {
+	align-self: flex-start;
 	max-width: 100%;
 	max-height: 300px;
+	object-fit: contain;
 	border-radius: 4px;
 	display: block;
 }
