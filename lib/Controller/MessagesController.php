@@ -9,44 +9,52 @@ declare(strict_types=1);
 
 namespace OCA\Fonzie\Controller;
 
-use OCA\Fonzie\Model\Attachment;
-use OCA\Fonzie\Service\MessageService;
+use InvalidArgumentException;
+use LogicException;
+use OCA\Fonzie\Api\Payload;
+use OCA\Fonzie\Service\OutboxService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
-use RuntimeException;
 
 final class MessagesController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly MessageService $service,
+		private readonly OutboxService $outbox,
+		private readonly ?string $userId,
 	) {
 		parent::__construct($appName, $request);
 	}
 
 	/**
-	 * @param list<array{contentType: string, name?: string, data: string}> $attachments
+	 * Queues a message for the phone to send.
+	 *
+	 * @param list<string> $participants everyone to send to (one, or more for a group)
+	 * @param list<mixed> $attachments see Payload::attachments()
 	 */
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'POST', url: '/messages')]
-	public function create(string $address, string $body, array $attachments = []): DataResponse {
-		if ($address === '' || ($body === '' && $attachments === [])) {
-			return new DataResponse(['error' => 'address and (body or an attachment) are required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$attachments = array_map(
-			static fn (array $a) => new Attachment($a['contentType'], $a['name'] ?? null, $a['data']),
-			$attachments,
-		);
-
+	public function create(array $participants, string $body = '', array $attachments = []): DataResponse {
 		try {
-			return new DataResponse($this->service->sendMessage($address, $body, $attachments));
-		} catch (RuntimeException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
+			$attachments = Payload::attachments($attachments);
+			if ($body === '' && $attachments === []) {
+				throw new InvalidArgumentException('a message needs a body or an attachment');
+			}
+
+			$item = $this->outbox->enqueue(
+				$this->userId ?? throw new LogicException('no user'),
+				Payload::participants($participants),
+				$body,
+				$attachments,
+			);
+		} catch (InvalidArgumentException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
+
+		return new DataResponse($item, Http::STATUS_CREATED);
 	}
 }

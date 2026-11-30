@@ -11,10 +11,13 @@ namespace OCA\Fonzie\Db;
 
 use OCA\Fonzie\Model\Direction;
 use OCA\Fonzie\Model\Message;
+use OCA\Fonzie\Model\Participants;
 use OCA\Fonzie\Service\MessageRepository;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\Exception;
 use OCP\IDBConnection;
 use Override;
+use Throwable;
 
 /**
  * @template-extends QBMapper<MessageEntity>
@@ -27,49 +30,64 @@ final class MessageMapper extends QBMapper implements MessageRepository {
 		parent::__construct($db, 'fonzie_messages', MessageEntity::class);
 	}
 
+	/**
+	 * Relies on the (user_id, phone_id) unique index rather than checking
+	 * first, so two uploads racing each other can't both store it.
+	 */
 	#[Override]
-	public function save(Message $message): void {
+	public function saveIfNew(string $userId, Message $message): bool {
 		$entity = new MessageEntity();
-		$entity->setAddress($message->address);
-		$entity->setBody($message->body);
+		$entity->setUserId($userId);
+		$entity->setPhoneId($message->phoneId);
+		$entity->setParticipants($message->participants->key());
 		$entity->setDirection($message->direction->value);
+		$entity->setSender($message->sender);
+		$entity->setBody($message->body);
 		$entity->setSentAt($message->sentAt);
-		$entity->setGatewayId($message->gatewayId);
-		$this->insert($entity);
 
-		foreach ($message->attachments as $attachment) {
-			$this->attachments->saveFor($entity->getId(), $attachment);
+		$this->db->beginTransaction();
+		try {
+			$this->insert($entity);
+			$this->attachments->saveFor(AttachmentMapper::MESSAGE, $entity->getId(), $message->attachments);
+			$this->db->commit();
+			return true;
+		} catch (Exception $e) {
+			$this->db->rollBack();
+			if ($e->getReason() === Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				return false;
+			}
+			throw $e;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
 		}
 	}
 
 	/** @return list<Message> */
 	#[Override]
-	public function findAll(): array {
+	public function findAll(string $userId): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')->from($this->getTableName());
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
 
 		$entities = $this->findEntities($qb);
-		$attachmentsByMessageId = $this->attachments->findByMessageIds(
-			array_map(static fn (MessageEntity $entity) => $entity->getId(), $entities),
+		$attachments = $this->attachments->findFor(
+			AttachmentMapper::MESSAGE,
+			array_map(static fn (MessageEntity $e) => $e->getId(), $entities),
 		);
 
 		return array_map(
-			fn (MessageEntity $entity) => new Message(
-				$entity->getAddress(),
-				$entity->getBody(),
-				Direction::from($entity->getDirection()),
-				$entity->getSentAt(),
-				$attachmentsByMessageId[$entity->getId()] ?? [],
-				$entity->getGatewayId(),
+			static fn (MessageEntity $e) => new Message(
+				$e->getPhoneId(),
+				Participants::fromKey($e->getParticipants()),
+				Direction::from($e->getDirection()),
+				$e->getSender(),
+				$e->getBody() ?? '',
+				$e->getSentAt(),
+				$attachments[$e->getId()] ?? [],
 			),
 			$entities,
 		);
-	}
-
-	#[Override]
-	public function deleteAll(): int {
-		$this->attachments->deleteAll();
-
-		return $this->db->getQueryBuilder()->delete($this->getTableName())->executeStatement();
 	}
 }

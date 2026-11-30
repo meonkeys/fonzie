@@ -12,28 +12,36 @@ namespace OCA\Fonzie\Db;
 use OCP\AppFramework\Db\Entity;
 
 /**
- * @method string getAddress()
- * @method void setAddress(string $address)
- * @method string getBody()
- * @method void setBody(string $body)
+ * @method string getUserId()
+ * @method void setUserId(string $userId)
+ * @method string getPhoneId()
+ * @method void setPhoneId(string $phoneId)
+ * @method string getParticipants()
+ * @method void setParticipants(string $participants)
  * @method string getDirection()
  * @method void setDirection(string $direction)
+ * @method ?string getSender()
+ * @method void setSender(?string $sender)
+ * @method ?string getBody()
+ * @method void setBody(?string $body)
  * @method int getSentAt()
  * @method void setSentAt(int $sentAt)
- * @method ?string getGatewayId()
- * @method void setGatewayId(?string $gatewayId)
  */
 final class MessageEntity extends Entity {
 	/** @var string */
-	protected $address;
+	protected $userId;
 	/** @var string */
-	protected $body;
+	protected $phoneId;
+	/** @var string */
+	protected $participants;
 	/** @var string */
 	protected $direction;
+	/** @var ?string */
+	protected $sender;
+	/** @var ?string */
+	protected $body;
 	/** @var int */
 	protected $sentAt;
-	/** @var ?string */
-	protected $gatewayId;
 
 	public function __construct() {
 		$this->addType('sentAt', 'integer');

@@ -12,11 +12,11 @@ namespace OCA\Fonzie\Service;
 use OCA\Fonzie\Model\Message;
 
 interface MessageRepository {
-	public function save(Message $message): void;
+	/**
+	 * @return bool false if this user already has a message with the same phone ID
+	 */
+	public function saveIfNew(string $userId, Message $message): bool;
 
 	/** @return list<Message> */
-	public function findAll(): array;
-
-	/** @return int how many messages were deleted */
-	public function deleteAll(): int;
+	public function findAll(string $userId): array;
 }

@@ -16,21 +16,8 @@ final class Attachment {
 	public function __construct(
 		public readonly string $contentType,
 		public readonly ?string $name,
-		/**
-		 * Base64-encoded bytes, same encoding SMSGate uses on the wire.
-		 * Null in an inbox listing, before MessageService downloads it.
-		 */
-		public readonly ?string $data,
-		/**
-		 * Needed to download via GatewayClient::downloadAttachmentBytes().
-		 * Set for incoming attachments.
-		 */
-		public readonly ?string $gatewayMessageId = null,
-		public readonly ?int $partId = null,
+		/** Base64-encoded bytes, as they travel in JSON. */
+		public readonly string $data,
 	) {
-	}
-
-	public function isDownloaded(): bool {
-		return $this->data !== null;
 	}
 }

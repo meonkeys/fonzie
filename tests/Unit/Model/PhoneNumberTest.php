@@ -30,4 +30,12 @@ final class PhoneNumberTest extends TestCase {
 	public function testElevenDigitNumberAlreadyHasCountryCode(): void {
 		$this->assertSame('+15555550199', PhoneNumber::normalize('15555550199'));
 	}
+
+	public function testShortCodeIsNotAPhoneNumber(): void {
+		$this->assertSame('34012', PhoneNumber::normalize('34012'));
+	}
+
+	public function testAlphanumericSenderIsKeptAsIs(): void {
+		$this->assertSame('AMAZON', PhoneNumber::normalize(' AMAZON '));
+	}
 }

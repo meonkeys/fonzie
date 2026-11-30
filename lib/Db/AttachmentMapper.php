@@ -15,53 +15,73 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
+ * An attachment belongs to either a message or an outbox item: $owner is
+ * the column that says which ('message_id' or 'outbox_id').
+ *
  * @template-extends QBMapper<AttachmentEntity>
  */
 final class AttachmentMapper extends QBMapper {
+	public const string MESSAGE = 'message_id';
+	public const string OUTBOX = 'outbox_id';
+
 	public function __construct(IDBConnection $db) {
 		parent::__construct($db, 'fonzie_attachments', AttachmentEntity::class);
 	}
 
-	public function saveFor(int $messageId, Attachment $attachment): void {
-		$entity = new AttachmentEntity();
-		$entity->setMessageId($messageId);
-		$entity->setContentType($attachment->contentType);
-		$entity->setName($attachment->name);
-		$entity->setData($attachment->data);
-		$entity->setGatewayMessageId($attachment->gatewayMessageId);
-		$entity->setPartId($attachment->partId);
-		$this->insert($entity);
-	}
-
-	public function deleteAll(): void {
-		$this->db->getQueryBuilder()->delete($this->getTableName())->executeStatement();
+	/**
+	 * @param self::MESSAGE|self::OUTBOX $owner
+	 * @param list<Attachment> $attachments
+	 */
+	public function saveFor(string $owner, int $ownerId, array $attachments): void {
+		foreach ($attachments as $attachment) {
+			$entity = new AttachmentEntity();
+			$owner === self::MESSAGE ? $entity->setMessageId($ownerId) : $entity->setOutboxId($ownerId);
+			$entity->setContentType($attachment->contentType);
+			$entity->setName($attachment->name);
+			$entity->setData($attachment->data);
+			$this->insert($entity);
+		}
 	}
 
 	/**
-	 * @param list<int> $messageIds
-	 * @return array<int, list<Attachment>> keyed by message_id
+	 * @param self::MESSAGE|self::OUTBOX $owner
+	 * @param list<int> $ownerIds
+	 * @return array<int, list<Attachment>> keyed by owner ID
 	 */
-	public function findByMessageIds(array $messageIds): array {
-		if ($messageIds === []) {
+	public function findFor(string $owner, array $ownerIds): array {
+		if ($ownerIds === []) {
 			return [];
 		}
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($qb->expr()->in('message_id', $qb->createNamedParameter($messageIds, IQueryBuilder::PARAM_INT_ARRAY)));
+			->where($qb->expr()->in($owner, $qb->createNamedParameter($ownerIds, IQueryBuilder::PARAM_INT_ARRAY)))
+			->orderBy('id');
 
-		$byMessageId = [];
+		$byOwner = [];
 		foreach ($this->findEntities($qb) as $entity) {
-			$byMessageId[$entity->getMessageId()][] = new Attachment(
-				$entity->getContentType(),
-				$entity->getName(),
-				$entity->getData(),
-				$entity->getGatewayMessageId(),
-				$entity->getPartId(),
-			);
+			$ownerId = $owner === self::MESSAGE ? $entity->getMessageId() : $entity->getOutboxId();
+			$byOwner[(int)$ownerId][] = new Attachment($entity->getContentType(), $entity->getName(), self::text($entity->getData()));
 		}
 
-		return $byMessageId;
+		return $byOwner;
+	}
+
+	/** @param self::MESSAGE|self::OUTBOX $owner */
+	public function deleteFor(string $owner, int $ownerId): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->getTableName())
+			->where($qb->expr()->eq($owner, $qb->createNamedParameter($ownerId, IQueryBuilder::PARAM_INT)))
+			->executeStatement();
+	}
+
+	/**
+	 * Some databases (e.g. PostgreSQL) hand BLOBs back as streams.
+	 *
+	 * @param mixed $data
+	 */
+	private static function text($data): string {
+		return is_resource($data) ? (string)stream_get_contents($data) : (string)$data;
 	}
 }

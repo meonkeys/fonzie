@@ -13,36 +13,32 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
- * @method int getMessageId()
- * @method void setMessageId(int $messageId)
+ * @method ?int getMessageId()
+ * @method void setMessageId(?int $messageId)
+ * @method ?int getOutboxId()
+ * @method void setOutboxId(?int $outboxId)
  * @method string getContentType()
  * @method void setContentType(string $contentType)
  * @method string|null getName()
  * @method void setName(?string $name)
  * @method string|null getData()
  * @method void setData(?string $data)
- * @method string|null getGatewayMessageId()
- * @method void setGatewayMessageId(?string $gatewayMessageId)
- * @method int|null getPartId()
- * @method void setPartId(?int $partId)
  */
 final class AttachmentEntity extends Entity {
-	/** @var int */
+	/** @var ?int */
 	protected $messageId;
+	/** @var ?int */
+	protected $outboxId;
 	/** @var string */
 	protected $contentType;
 	/** @var string|null */
 	protected $name;
 	/** @var string|null */
 	protected $data;
-	/** @var string|null */
-	protected $gatewayMessageId;
-	/** @var int|null */
-	protected $partId;
 
 	public function __construct() {
 		$this->addType('messageId', 'integer');
-		$this->addType('partId', 'integer');
+		$this->addType('outboxId', 'integer');
 		$this->addType('data', Types::BLOB);
 	}
 }

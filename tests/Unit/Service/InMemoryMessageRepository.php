@@ -17,23 +17,21 @@ use Override;
  * Test double: a real list, so service tests don't need a database.
  */
 final class InMemoryMessageRepository implements MessageRepository {
-	/** @var list<Message> */
-	public array $messages = [];
+	/** @var array<string, array<string, Message>> user ID => phone ID => message */
+	private array $byUser = [];
 
 	#[Override]
-	public function save(Message $message): void {
-		$this->messages[] = $message;
+	public function saveIfNew(string $userId, Message $message): bool {
+		if (isset($this->byUser[$userId][$message->phoneId])) {
+			return false;
+		}
+
+		$this->byUser[$userId][$message->phoneId] = $message;
+		return true;
 	}
 
 	#[Override]
-	public function findAll(): array {
-		return $this->messages;
-	}
-
-	#[Override]
-	public function deleteAll(): int {
-		$count = count($this->messages);
-		$this->messages = [];
-		return $count;
+	public function findAll(string $userId): array {
+		return array_values($this->byUser[$userId] ?? []);
 	}
 }

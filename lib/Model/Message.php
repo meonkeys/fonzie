@@ -10,20 +10,21 @@ declare(strict_types=1);
 namespace OCA\Fonzie\Model;
 
 /**
- * One SMS or MMS. Immutable: once built, nothing can change it.
+ * One SMS or MMS, as stored on the phone. Immutable: once built, nothing can change it.
  */
 final class Message {
 	public function __construct(
-		/** The other party's phone number (not mine). */
-		public readonly string $address,
-		public readonly string $body,
+		/** The phone's own ID, e.g. "sms:7201" or "mms:7283". Unique per user. */
+		public readonly string $phoneId,
+		public readonly Participants $participants,
 		public readonly Direction $direction,
-		/** Unix timestamp, seconds. */
+		/** Normalized address of whoever wrote it; null when I did. */
+		public readonly ?string $sender,
+		public readonly string $body,
+		/** Unix time, milliseconds. */
 		public readonly int $sentAt,
 		/** @var list<Attachment> */
 		public readonly array $attachments = [],
-		/** SMSGate's ID; set only for outgoing messages. */
-		public readonly ?string $gatewayId = null,
 	) {
 	}
 }

@@ -21,7 +21,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <commands>
         <command>OCA\Fonzie\Command\RefreshContacts</command>
         <command>OCA\Fonzie\Command\InspectContactsCache</command>
-        <command>OCA\Fonzie\Command\FlushMessages</command>
     </commands>
     <navigations>
         <navigation>

@@ -11,10 +11,10 @@ namespace OCA\Fonzie\AppInfo;
 
 use OCA\Fonzie\Contacts\NextcloudContactLookup;
 use OCA\Fonzie\Db\MessageMapper;
-use OCA\Fonzie\Gateway\SmsGatewayClient;
+use OCA\Fonzie\Db\OutboxMapper;
 use OCA\Fonzie\Service\ContactLookup;
-use OCA\Fonzie\Service\GatewayClient;
 use OCA\Fonzie\Service\MessageRepository;
+use OCA\Fonzie\Service\OutboxRepository;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -29,7 +29,7 @@ final class Application extends App implements IBootstrap {
 
 	public function register(IRegistrationContext $context): void {
 		$context->registerService(MessageRepository::class, fn ($c) => $c->get(MessageMapper::class));
-		$context->registerService(GatewayClient::class, fn ($c) => $c->get(SmsGatewayClient::class));
+		$context->registerService(OutboxRepository::class, fn ($c) => $c->get(OutboxMapper::class));
 		$context->registerService(ContactLookup::class, fn ($c) => $c->get(NextcloudContactLookup::class));
 	}
 

@@ -9,61 +9,49 @@ declare(strict_types=1);
 
 namespace OCA\Fonzie\Controller;
 
+use LogicException;
 use OCA\Fonzie\Model\Conversation;
 use OCA\Fonzie\Service\ContactLookup;
 use OCA\Fonzie\Service\MessageService;
+use OCA\Fonzie\Service\OutboxService;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 final class InboxController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly MessageService $service,
+		private readonly MessageService $messages,
+		private readonly OutboxService $outbox,
 		private readonly ContactLookup $contacts,
-		private readonly LoggerInterface $logger,
+		private readonly ?string $userId,
 	) {
 		parent::__construct($appName, $request);
 	}
 
+	/**
+	 * Conversations are identified by their participants' key. Outbox items
+	 * (not sent yet) are listed separately: some belong to conversations
+	 * that have no messages yet.
+	 */
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/inbox')]
 	public function index(): DataResponse {
-		try {
-			$this->service->syncMessages();
-		} catch (Throwable $e) {
-			$this->logger->warning('fonzie message sync failed, showing stored messages', ['app' => 'fonzie', 'exception' => $e]);
-		}
-
+		$user = $this->userId ?? throw new LogicException('no user');
 		$conversations = array_map(
 			fn (Conversation $c) => [
-				'address' => $c->address,
-				'name' => $this->contacts->nameFor($c->address),
+				'key' => $c->participants->key(),
+				'participants' => $c->participants,
+				'names' => $this->namesFor($c->participants->addresses),
 				'messages' => $c->messages,
 			],
-			$this->service->listConversations(),
+			$this->messages->listConversations($user),
 		);
 
-		return new DataResponse($conversations);
-	}
-
-	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'POST', url: '/inbox/refresh')]
-	public function refresh(): DataResponse {
-		try {
-			$this->service->refreshGatewayInbox();
-		} catch (Throwable $e) {
-			$this->logger->warning('fonzie gateway inbox refresh failed', ['app' => 'fonzie', 'exception' => $e]);
-			return new DataResponse([], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return new DataResponse([]);
+		return new DataResponse(['conversations' => $conversations, 'outbox' => $this->outbox->pending($user)]);
 	}
 
 	#[NoAdminRequired]
@@ -75,5 +63,21 @@ final class InboxController extends Controller {
 		}
 
 		return new DataResponse($contacts);
+	}
+
+	/**
+	 * @param list<string> $addresses
+	 * @return array<string, string> address => contact name, for those that have one
+	 */
+	private function namesFor(array $addresses): array {
+		$names = [];
+		foreach ($addresses as $address) {
+			$name = $this->contacts->nameFor($address);
+			if ($name !== null) {
+				$names[$address] = $name;
+			}
+		}
+
+		return $names;
 	}
 }

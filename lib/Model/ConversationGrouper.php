@@ -22,18 +22,16 @@ final class ConversationGrouper {
 		// 1. Sort everything oldest first, so each bucket ends up in order too.
 		usort($messages, fn (Message $a, Message $b) => $a->sentAt <=> $b->sentAt);
 
-		// 2. Put each message in a bucket keyed by phone number.
-		$byAddress = [];
+		// 2. Put each message in a bucket keyed by who's in the conversation.
+		$byParticipants = [];
 		foreach ($messages as $message) {
-			$byAddress[$message->address][] = $message;
+			$byParticipants[$message->participants->key()][] = $message;
 		}
 
 		// 3. One Conversation per bucket.
 		$conversations = [];
-		foreach ($byAddress as $address => $bucket) {
-			// (string) because PHP turns numeric-looking array keys into ints.
-			/** @psalm-suppress RedundantCast */
-			$conversations[] = new Conversation((string)$address, $bucket);
+		foreach ($byParticipants as $bucket) {
+			$conversations[] = new Conversation($bucket[0]->participants, $bucket);
 		}
 
 		// 4. Newest activity on top, like every messaging app.
