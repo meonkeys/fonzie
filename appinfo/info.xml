@@ -22,6 +22,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <command>OCA\Nct\Command\RegisterWebhook</command>
         <command>OCA\Nct\Command\RefreshContacts</command>
         <command>OCA\Nct\Command\InspectContactsCache</command>
+        <command>OCA\Nct\Command\FlushMessages</command>
+        <command>OCA\Nct\Command\SyncInbox</command>
     </commands>
     <navigations>
         <navigation>

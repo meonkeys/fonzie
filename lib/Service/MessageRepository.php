@@ -16,4 +16,7 @@ interface MessageRepository {
 
 	/** @return list<Message> */
 	public function findAll(): array;
+
+	/** @return int how many messages were deleted */
+	public function deleteAll(): int;
 }

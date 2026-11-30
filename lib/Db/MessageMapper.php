@@ -63,4 +63,11 @@ final class MessageMapper extends QBMapper implements MessageRepository {
 			$entities,
 		);
 	}
+
+	#[Override]
+	public function deleteAll(): int {
+		$this->attachments->deleteAll();
+
+		return $this->db->getQueryBuilder()->delete($this->getTableName())->executeStatement();
+	}
 }

@@ -45,6 +45,12 @@ To check what's actually cached (the value is lazy-loaded, so `occ config:app:ge
 occ nct:inspect-contacts-cache <nextcloud-username>
 ```
 
+To start over from what the phone still has (sent messages are stored only in Nextcloud, so they're lost):
+```
+occ nct:flush-messages
+occ nct:sync-inbox
+```
+
 ### Usage
 
 Open `https://nextcloud-server/apps/nct/`.

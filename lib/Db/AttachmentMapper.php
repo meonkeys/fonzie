@@ -33,6 +33,10 @@ final class AttachmentMapper extends QBMapper {
 		$this->insert($entity);
 	}
 
+	public function deleteAll(): void {
+		$this->db->getQueryBuilder()->delete($this->getTableName())->executeStatement();
+	}
+
 	/**
 	 * @param list<int> $messageIds
 	 * @return array<int, list<Attachment>> keyed by message_id

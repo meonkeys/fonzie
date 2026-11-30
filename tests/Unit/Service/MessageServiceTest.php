@@ -171,4 +171,22 @@ final class MessageServiceTest extends TestCase {
 		$this->assertSame(0, $synced);
 		$this->assertSame([], $gateway->attachmentDownloads);
 	}
+
+	public function testFlushingThenSyncingRefetchesWhatTheGatewayStillHas(): void {
+		$repository = new InMemoryMessageRepository();
+		$repository->messages = [
+			new Message('+15551234567', 'incoming', Direction::Incoming, 100),
+			new Message('+15551234567', 'outgoing', Direction::Outgoing, 200),
+		];
+		$gateway = new InMemoryGatewayClient();
+		$gateway->toFetch = [new Message('+15551234567', 'incoming', Direction::Incoming, 100)];
+		$service = new MessageService($repository, $gateway);
+
+		$flushed = $service->flushMessages();
+		$synced = $service->syncInbox();
+
+		$this->assertSame(2, $flushed);
+		$this->assertSame(1, $synced);
+		$this->assertEquals($gateway->toFetch, $repository->messages);
+	}
 }

@@ -46,6 +46,11 @@ final class MessageService {
 		return $synced;
 	}
 
+	/** @return int how many messages were deleted */
+	public function flushMessages(): int {
+		return $this->repository->deleteAll();
+	}
+
 	public function refreshGatewayInbox(): void {
 		$until = new DateTimeImmutable();
 		$this->gateway->refreshInbox($until->modify('-48 hours'), $until);

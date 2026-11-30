@@ -29,4 +29,11 @@ final class InMemoryMessageRepository implements MessageRepository {
 	public function findAll(): array {
 		return $this->messages;
 	}
+
+	#[Override]
+	public function deleteAll(): int {
+		$count = count($this->messages);
+		$this->messages = [];
+		return $count;
+	}
 }
