@@ -259,4 +259,28 @@ final class MessageServiceTest extends TestCase {
 
 		$this->assertSame(1, $synced);
 	}
+
+	public function testSyncingFetchesSentMessagesFromAnHourBeforeTheNewestStoredOne(): void {
+		$repository = new InMemoryMessageRepository();
+		$repository->messages = [
+			new Message('+15551234567', 'older', Direction::Outgoing, 10_000),
+			new Message('+15551234567', 'newest', Direction::Outgoing, 20_000),
+			new Message('+15551234567', 'incoming is ignored', Direction::Incoming, 30_000),
+		];
+		$gateway = new InMemoryGatewayClient();
+		$service = new MessageService($repository, $gateway, new InMemoryLockingProvider());
+
+		$service->syncMessages();
+
+		$this->assertSame(20_000 - 3600, $gateway->sentFetchesSince[0]?->getTimestamp());
+	}
+
+	public function testSyncingFetchesAllSentMessagesWhenNoneAreStored(): void {
+		$gateway = new InMemoryGatewayClient();
+		$service = new MessageService(new InMemoryMessageRepository(), $gateway, new InMemoryLockingProvider());
+
+		$service->syncMessages();
+
+		$this->assertSame([null], $gateway->sentFetchesSince);
+	}
 }

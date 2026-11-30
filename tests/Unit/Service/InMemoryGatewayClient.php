@@ -30,6 +30,9 @@ final class InMemoryGatewayClient implements GatewayClient {
 	/** @var list<Message> */
 	public array $sentToFetch = [];
 
+	/** @var list<?DateTimeImmutable> the $since of each fetchSentMessages() call */
+	public array $sentFetchesSince = [];
+
 	public ?Throwable $fetchError = null;
 
 	/** Runs once, mid-fetch, e.g. to simulate a concurrent request. */
@@ -64,10 +67,11 @@ final class InMemoryGatewayClient implements GatewayClient {
 	}
 
 	#[Override]
-	public function fetchSentMessages(): array {
+	public function fetchSentMessages(?DateTimeImmutable $since = null): array {
 		if ($this->fetchError !== null) {
 			throw $this->fetchError;
 		}
+		$this->sentFetchesSince[] = $since;
 		return $this->sentToFetch;
 	}
 

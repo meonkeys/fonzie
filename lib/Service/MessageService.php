@@ -22,6 +22,9 @@ use OCP\Lock\LockedException;
 final class MessageService {
 	private const string SYNC_LOCK = 'nct/sync';
 
+	/** Covers clock differences between Nextcloud and the phone. */
+	private const int SENT_SYNC_OVERLAP_SECONDS = 3600;
+
 	public function __construct(
 		private readonly MessageRepository $repository,
 		private readonly GatewayClient $gateway,
@@ -49,9 +52,10 @@ final class MessageService {
 		}
 
 		try {
-			$known = $this->dedupeKeysOfKnownMessages();
+			$stored = $this->repository->findAll();
+			$known = $this->dedupeKeysOf($stored);
 			$synced = 0;
-			$fetched = [...$this->gateway->fetchIncomingMessages(), ...$this->gateway->fetchSentMessages()];
+			$fetched = [...$this->gateway->fetchIncomingMessages(), ...$this->gateway->fetchSentMessages($this->sentSyncStart($stored))];
 			foreach ($fetched as $message) {
 				if ($this->receiveIfNew($message, $known)) {
 					$synced++;
@@ -79,7 +83,7 @@ final class MessageService {
 	 * webhook receiver. Dedupes the same way syncMessages() does.
 	 */
 	public function receiveMessage(Message $message): void {
-		$known = $this->dedupeKeysOfKnownMessages();
+		$known = $this->dedupeKeysOf($this->repository->findAll());
 		$this->receiveIfNew($message, $known);
 	}
 
@@ -92,10 +96,30 @@ final class MessageService {
 		return $message;
 	}
 
-	/** @return array<string, true> */
-	private function dedupeKeysOfKnownMessages(): array {
+	/**
+	 * Re-fetching every sent message on each sync would re-download every
+	 * sent MMS the phone still has.
+	 *
+	 * @param list<Message> $stored
+	 */
+	private function sentSyncStart(array $stored): ?DateTimeImmutable {
+		$newest = null;
+		foreach ($stored as $message) {
+			if ($message->direction === Direction::Outgoing) {
+				$newest = max($newest ?? $message->sentAt, $message->sentAt);
+			}
+		}
+
+		return $newest === null ? null : (new DateTimeImmutable())->setTimestamp($newest - self::SENT_SYNC_OVERLAP_SECONDS);
+	}
+
+	/**
+	 * @param list<Message> $messages
+	 * @return array<string, true>
+	 */
+	private function dedupeKeysOf(array $messages): array {
 		$known = [];
-		foreach ($this->repository->findAll() as $message) {
+		foreach ($messages as $message) {
 			$known[$this->dedupeKey($message)] = true;
 		}
 

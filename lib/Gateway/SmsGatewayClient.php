@@ -99,9 +99,9 @@ final class SmsGatewayClient implements GatewayClient {
 
 	/** @return list<Message> */
 	#[Override]
-	public function fetchSentMessages(): array {
+	public function fetchSentMessages(?DateTimeImmutable $since = null): array {
 		$messages = [];
-		foreach ($this->client()->listSentMessages() as $sent) {
+		foreach ($this->client()->listSentMessages($since) as $sent) {
 			array_push($messages, ...$this->sentMapper->toMessages($sent));
 		}
 

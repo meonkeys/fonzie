@@ -23,8 +23,11 @@ interface GatewayClient {
 	/** @return list<Message> */
 	public function fetchIncomingMessages(): array;
 
-	/** @return list<Message> messages the phone sent, whether from NCT or not */
-	public function fetchSentMessages(): array;
+	/**
+	 * @param ?DateTimeImmutable $since only messages created at or after this; null for all
+	 * @return list<Message> messages the phone sent, whether from NCT or not
+	 */
+	public function fetchSentMessages(?DateTimeImmutable $since = null): array;
 
 	/**
 	 * Asks the phone to re-import messages received in this window into the

@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Nct\Gateway;
 
 use AndroidSmsGateway\Client;
+use DateTimeImmutable;
+use DateTimeInterface;
 use RuntimeException;
 
 /**
@@ -17,9 +19,18 @@ use RuntimeException;
  * mmsMessage, as of v2.6.4), so this lists them as raw decoded JSON instead.
  */
 final class RawSentMessagesClient extends Client {
-	/** @return list<object> */
-	public function listSentMessages(): array {
-		$response = $this->sendRequest('GET', '/messages?includeContent=true');
+	/**
+	 * SMSGate ignores a `from` that isn't RFC 3339 and returns everything,
+	 * and rejects one later than the phone's clock.
+	 *
+	 * @return list<object>
+	 */
+	public function listSentMessages(?DateTimeImmutable $since = null): array {
+		$query = ['includeContent' => 'true'];
+		if ($since !== null) {
+			$query['from'] = $since->format(DateTimeInterface::RFC3339_EXTENDED);
+		}
+		$response = $this->sendRequest('GET', '/messages?' . http_build_query($query));
 		if (!is_array($response)) {
 			throw new RuntimeException('Invalid response');
 		}
