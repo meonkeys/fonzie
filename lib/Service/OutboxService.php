@@ -42,13 +42,16 @@ final class OutboxService {
 
 	/**
 	 * The phone may upload this same message itself later; the shared phone
-	 * ID makes that a no-op.
+	 * ID makes that a no-op. Without a phone ID (the phone couldn't tell
+	 * which row it stored), that upload is the only copy we'll get.
 	 */
-	public function markSent(string $userId, int $id, string $phoneId, int $sentAt): void {
+	public function markSent(string $userId, int $id, ?string $phoneId, int $sentAt): void {
 		$item = $this->find($userId, $id);
-		$this->messages->saveIfNew($userId, new Message(
-			$phoneId, $item->participants, Direction::Outgoing, null, $item->body, $sentAt, $item->attachments,
-		));
+		if ($phoneId !== null) {
+			$this->messages->saveIfNew($userId, new Message(
+				$phoneId, $item->participants, Direction::Outgoing, null, $item->body, $sentAt, $item->attachments,
+			));
+		}
 		$this->outbox->remove($userId, $id);
 	}
 

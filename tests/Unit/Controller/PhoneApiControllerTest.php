@@ -61,9 +61,15 @@ final class PhoneApiControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->report(99, 'failed', error: 'x')->getStatus());
 	}
 
-	public function testReportingSentNeedsThePhonesIdAndTime(): void {
+	public function testReportingSentWithAPhoneIdNeedsTheTime(): void {
 		$item = $this->outbox->enqueue('alice', Participants::of(['5550000001']), 'hi');
 
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->report($item->id, 'sent')->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->report($item->id, 'sent', phoneId: 'sms:1')->getStatus());
+	}
+
+	public function testReportingSentWithoutAPhoneIdIsFine(): void {
+		$item = $this->outbox->enqueue('alice', Participants::of(['5550000001']), 'hi');
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->report($item->id, 'sent')->getStatus());
 	}
 }

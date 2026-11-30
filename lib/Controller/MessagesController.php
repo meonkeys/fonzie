@@ -47,7 +47,7 @@ final class MessagesController extends Controller {
 
 			$item = $this->outbox->enqueue(
 				$this->userId ?? throw new LogicException('no user'),
-				Payload::participants($participants),
+				Payload::recipients($participants),
 				$body,
 				$attachments,
 			);

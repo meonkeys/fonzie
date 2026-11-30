@@ -36,7 +36,9 @@ final class Participants implements JsonSerializable {
 			throw new InvalidArgumentException('a conversation needs at least one other participant');
 		}
 
-		sort($addresses);
+		// SORT_STRING: by default PHP compares numeric-looking strings as
+		// numbers, which isn't a consistent order once "AMAZON" is mixed in.
+		sort($addresses, SORT_STRING);
 		return new self($addresses);
 	}
 

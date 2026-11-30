@@ -84,9 +84,8 @@ final class PhoneApiController extends OCSController {
 		try {
 			match ($status) {
 				'sent' => $this->outbox->markSent(
-					$this->user(), $id,
-					$phoneId ?? throw new InvalidArgumentException('phoneId is required when sent'),
-					$sentAt ?? throw new InvalidArgumentException('sentAt is required when sent'),
+					$this->user(), $id, $phoneId,
+					$sentAt ?? ($phoneId === null ? 0 : throw new InvalidArgumentException('sentAt is required with phoneId')),
 				),
 				'failed' => $this->outbox->markFailed($this->user(), $id, $error ?? 'unknown error'),
 				default => throw new InvalidArgumentException('status must be "sent" or "failed"'),

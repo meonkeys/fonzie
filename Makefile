@@ -12,12 +12,19 @@ APP = fonzie
 
 RUN = docker run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$$PWD":/app -w /app
 
-.PHONY: setup test lint cs-fix assets package dev-up dev-down dev-enable
+# Gradle's cache and the debug signing key live in android/.home so they
+# survive between runs (and builds work offline). Java ignores $HOME, so
+# each tool gets its own variable.
+GRADLE = docker run --rm --user "$$(id -u):$$(id -g)" -v "$$PWD":/app -w /app/android \
+	-e GRADLE_USER_HOME=/app/android/.home/gradle -e ANDROID_USER_HOME=/app/android/.home/android \
+	$(APP)-android gradle --no-daemon --quiet
+
+.PHONY: setup test test-php test-android lint cs-fix assets package apk dev-up dev-down dev-enable
 
 # Files/dirs that are only for dev/test/build, not needed to run the app.
 PACKAGE_EXCLUDE = .git .gitignore .dockerignore .php-cs-fixer.cache \
 	.php-cs-fixer.dist.php .phpunit.result.cache .local-creds.json \
-	AGENTS.md Dockerfile Makefile build composer docker-compose.yml \
+	AGENTS.md Dockerfile Makefile android build composer docker-compose.yml \
 	node_modules package-lock.json package.json phpunit.xml psalm.xml \
 	src tests webpack.config.js *.swp
 
@@ -26,9 +33,21 @@ setup:
 	$(RUN) $(APP)-test composer install
 	docker build --target assets -t $(APP)-assets .
 	$(RUN) $(APP)-assets npm clean-install
+	docker build --target android -t $(APP)-android .
+	$(GRADLE) assembleDebug
 
-test:
+test: test-php test-android
+
+test-php:
 	$(RUN) $(APP)-test composer/bin/phpunit
+
+test-android:
+	$(GRADLE) testDebugUnitTest
+
+# Debug-signed phone app. Install with: adb install -r <path below>
+apk:
+	$(GRADLE) assembleDebug
+	@echo "APK written to android/app/build/outputs/apk/debug/app-debug.apk"
 
 lint:
 	$(RUN) $(APP)-test composer lint:lint

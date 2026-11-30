@@ -77,6 +77,16 @@ final class OutboxServiceTest extends TestCase {
 		$this->assertCount(1, $this->messages->findAll('alice'));
 	}
 
+	public function testSentWithoutAPhoneIdLeavesItToThePhonesUpload(): void {
+		$item = $this->outbox->enqueue('alice', Participants::of(['5550000001']), 'hi');
+		$this->outbox->claim('alice');
+
+		$this->outbox->markSent('alice', $item->id, null, 5000);
+
+		$this->assertSame([], $this->outbox->pending('alice'));
+		$this->assertSame([], $this->messages->findAll('alice'));
+	}
+
 	public function testFailedMessageStaysVisibleWithItsErrorAndIsNotRetried(): void {
 		$item = $this->outbox->enqueue('alice', Participants::of(['5550000001']), 'hi');
 		$this->outbox->claim('alice');

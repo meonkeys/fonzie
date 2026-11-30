@@ -26,6 +26,14 @@ final class ParticipantsTest extends TestCase {
 		$this->assertSame(['+15550000001', '+15550000002'], $a->addresses);
 	}
 
+	public function testOrderIsTheSameWhateverTheMix(): void {
+		$expected = Participants::of(['34012', 'AMAZON', '+15550000001'])->key();
+
+		foreach ([['AMAZON', '+15550000001', '34012'], ['+15550000001', '34012', 'AMAZON']] as $raw) {
+			$this->assertSame($expected, Participants::of($raw)->key());
+		}
+	}
+
 	public function testDuplicatesCollapse(): void {
 		$this->assertSame(['+15550000001'], Participants::of(['5550000001', '+15550000001'])->addresses);
 	}

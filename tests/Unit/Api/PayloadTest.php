@@ -61,4 +61,13 @@ final class PayloadTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		Payload::message($json);
 	}
+
+	public function testRecipientsAreNormalized(): void {
+		$this->assertSame(['+15550000001', '34012'], Payload::recipients(['(555) 000-0001', '34012'])->addresses);
+	}
+
+	public function testOnlyNumbersCanBeTexted(): void {
+		$this->expectException(InvalidArgumentException::class);
+		Payload::recipients(['+15550000001', 'NUMBER']);
+	}
 }

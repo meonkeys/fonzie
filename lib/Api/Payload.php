@@ -46,6 +46,21 @@ final class Payload {
 		return Participants::of($json);
 	}
 
+	/**
+	 * Like participants(), but for sending: you can receive a text from
+	 * "AMAZON", but you can't text it back.
+	 */
+	public static function recipients(mixed $json): Participants {
+		$participants = self::participants($json);
+		foreach ($participants->addresses as $address) {
+			if (!preg_match('/^\+?\d+$/', $address)) {
+				throw new InvalidArgumentException("\"$address\" is not a phone number");
+			}
+		}
+
+		return $participants;
+	}
+
 	/** @return list<Attachment> */
 	public static function attachments(mixed $json): array {
 		if (!is_array($json) || !array_is_list($json)) {

@@ -5,3 +5,8 @@
 /.phpunit.result.cache
 /.php-cs-fixer.cache
 /build/
+/android/.home/
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/app/build/
