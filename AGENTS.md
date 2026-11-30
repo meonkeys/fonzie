@@ -1,6 +1,6 @@
 # Agents
 
-Humans and robots: See `Readme.md` first.
+Humans and robots: See `Readme.md` and `CONTRIBUTING.md` first.
 
 Dear robots,
 
