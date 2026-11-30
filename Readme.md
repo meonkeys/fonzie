@@ -26,6 +26,9 @@ Use NCT only on a private/secure network.
     occ config:app:set --sensitive nct gateway_password --value="<password>"
     ```
 1. install NCT on Nextcloud server
+    1. run `make package`
+    1. explode the tarball in server app folder
+    1. run `occ app:enable nct`
 
 The NCT page pulls messages from the gateway (received, and sent from the phone itself) while you have it open.
 
@@ -42,6 +45,12 @@ To start over from what the phone still has (anything SMSGate has already pruned
 ```
 occ nct:flush-messages
 ```
+
+### Update
+
+1. delete exploded app folder on server
+1. explode app (with new version) on server
+1. run `occ upgrade`
 
 ### Usage
 
