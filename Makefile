@@ -52,6 +52,7 @@ apk:
 	$(GRADLE) assembleDebug
 	@echo "APK written to android/app/build/outputs/apk/debug/app-debug.apk"
 
+# cs = coding standards
 lint:
 	$(RUN) $(APP)-test composer lint:lint
 	$(RUN) $(APP)-test composer cs:check
