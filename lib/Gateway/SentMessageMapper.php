@@ -9,13 +9,16 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Gateway;
 
-use AndroidSmsGateway\Domain\MessageState;
-use AndroidSmsGateway\Domain\RecipientState;
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Direction;
 use OCA\Nct\Model\Message;
 use OCA\Nct\Model\PhoneNumber;
 use Psr\Log\LoggerInterface;
 
+/**
+ * Maps raw JSON from SMSGate's GET /messages rather than the SDK's
+ * MessageState, which drops mmsMessage.
+ */
 final class SentMessageMapper {
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -23,37 +26,44 @@ final class SentMessageMapper {
 	}
 
 	/**
-	 * One Message per recipient. Skips messages the SDK gives no text for
-	 * (it doesn't parse sent MMS content).
+	 * One Message per recipient. Skips data messages.
 	 *
 	 * @return list<Message>
 	 */
-	public function toMessages(MessageState $state): array {
-		$text = $state->TextMessage()?->Text();
-		if ($text === null) {
+	public function toMessages(object $sent): array {
+		if (isset($sent->textMessage)) {
+			$body = (string)$sent->textMessage->text;
+			$attachments = [];
+		} elseif (isset($sent->mmsMessage)) {
+			$body = (string)($sent->mmsMessage->text ?? '');
+			$attachments = array_values(array_map(
+				static fn (object $a) => new Attachment((string)$a->contentType, isset($a->name) ? (string)$a->name : null, (string)$a->data),
+				$sent->mmsMessage->attachments ?? [],
+			));
+		} else {
 			return [];
 		}
 
-		$sentAt = strtotime($state->CreatedAt() ?? '');
+		$sentAt = strtotime((string)($sent->createdAt ?? ''));
 		if ($sentAt === false) {
 			$this->logger->warning('Skipping SMSGate sent message with an unparseable date', [
 				'app' => 'nct',
-				'id' => $state->ID(),
-				'createdAt' => $state->CreatedAt(),
+				'id' => $sent->id,
+				'createdAt' => $sent->createdAt ?? null,
 			]);
 			return [];
 		}
 
 		return array_values(array_map(
-			static fn (RecipientState $r) => new Message(
-				PhoneNumber::normalize($r->PhoneNumber()),
-				$text,
+			static fn (object $r) => new Message(
+				PhoneNumber::normalize((string)$r->phoneNumber),
+				$body,
 				Direction::Outgoing,
 				$sentAt,
-				[],
-				$state->ID(),
+				$attachments,
+				(string)$sent->id,
 			),
-			$state->Recipients(),
+			$sent->recipients,
 		));
 	}
 }

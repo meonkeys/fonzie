@@ -9,43 +9,58 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Tests\Unit\Gateway;
 
-use AndroidSmsGateway\Domain\MessageState;
-use AndroidSmsGateway\Domain\RecipientState;
-use AndroidSmsGateway\Domain\TextMessage;
-use AndroidSmsGateway\Enums\ProcessState;
 use OCA\Nct\Gateway\SentMessageMapper;
+use OCA\Nct\Model\Attachment;
 use OCA\Nct\Model\Direction;
 use OCA\Nct\Model\Message;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+/**
+ * Fixtures are shaped like SMSGate's GET /messages?includeContent=true.
+ */
 final class SentMessageMapperTest extends TestCase {
 	public function testMapsASentTextMessage(): void {
 		$mapper = new SentMessageMapper($this->createMock(LoggerInterface::class));
 
-		$messages = $mapper->toMessages(new MessageState(
-			id: 'gw-1',
-			state: ProcessState::DELIVERED(),
-			recipients: [new RecipientState('(555) 555-0199', ProcessState::DELIVERED())],
-			textMessage: new TextMessage('hi'),
-			createdAt: '2026-11-18T10:00:00Z',
-		));
+		$messages = $mapper->toMessages(json_decode('{
+			"id": "gw-1",
+			"createdAt": "2026-11-18T10:00:00.000-08:00",
+			"recipients": [{"phoneNumber": "(555) 555-0199", "state": "Delivered"}],
+			"textMessage": {"text": "hi"}
+		}'));
 
 		$this->assertEquals(
-			[new Message('+15555550199', 'hi', Direction::Outgoing, strtotime('2026-11-18T10:00:00Z'), [], 'gw-1')],
+			[new Message('+15555550199', 'hi', Direction::Outgoing, strtotime('2026-11-18T10:00:00.000-08:00'), [], 'gw-1')],
 			$messages,
 		);
 	}
 
-	public function testSkipsMessagesWithoutText(): void {
+	public function testMapsASentMmsWithItsAttachments(): void {
 		$mapper = new SentMessageMapper($this->createMock(LoggerInterface::class));
 
-		$messages = $mapper->toMessages(new MessageState(
-			id: 'gw-1',
-			state: ProcessState::SENT(),
-			recipients: [new RecipientState('+15555550199', ProcessState::SENT())],
-			createdAt: '2026-11-18T10:00:00Z',
-		));
+		$messages = $mapper->toMessages(json_decode('{
+			"id": "gw-2",
+			"createdAt": "2026-11-18T10:00:00.000-08:00",
+			"recipients": [{"phoneNumber": "+15555550199", "state": "Sent"}],
+			"mmsMessage": {"text": "test048", "attachments": [{"contentType": "image/jpeg", "name": "test048.jpg", "data": "YWJj"}]}
+		}'));
+
+		$this->assertEquals(
+			[new Message('+15555550199', 'test048', Direction::Outgoing, strtotime('2026-11-18T10:00:00.000-08:00'), [new Attachment('image/jpeg', 'test048.jpg', 'YWJj')], 'gw-2')],
+			$messages,
+		);
+	}
+
+	public function testSkipsMessagesWithNeitherTextNorMms(): void {
+		$mapper = new SentMessageMapper($this->createMock(LoggerInterface::class));
+
+		$messages = $mapper->toMessages(json_decode('{
+			"id": "gw-3",
+			"createdAt": "2026-11-18T10:00:00.000-08:00",
+			"recipients": [{"phoneNumber": "+15555550199", "state": "Sent"}],
+			"dataMessage": {"data": "AAEC", "port": 53739}
+		}'));
 
 		$this->assertSame([], $messages);
 	}
@@ -55,13 +70,12 @@ final class SentMessageMapperTest extends TestCase {
 		$logger->expects($this->once())->method('warning');
 		$mapper = new SentMessageMapper($logger);
 
-		$messages = $mapper->toMessages(new MessageState(
-			id: 'gw-1',
-			state: ProcessState::SENT(),
-			recipients: [new RecipientState('+15555550199', ProcessState::SENT())],
-			textMessage: new TextMessage('hi'),
-			createdAt: 'not-a-date',
-		));
+		$messages = $mapper->toMessages(json_decode('{
+			"id": "gw-4",
+			"createdAt": "not-a-date",
+			"recipients": [{"phoneNumber": "+15555550199", "state": "Sent"}],
+			"textMessage": {"text": "hi"}
+		}'));
 
 		$this->assertSame([], $messages);
 	}

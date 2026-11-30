@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace OCA\Nct\Gateway;
 
-use AndroidSmsGateway\Client;
 use AndroidSmsGateway\Domain\InboxRefreshRequest;
 use AndroidSmsGateway\Domain\IncomingMessageAttachment;
 use AndroidSmsGateway\Domain\MessageBuilder;
@@ -37,7 +36,7 @@ use RuntimeException;
 final class SmsGatewayClient implements GatewayClient {
 	private const string APP_ID = 'nct';
 
-	private ?Client $client = null;
+	private ?RawSentMessagesClient $client = null;
 
 	public function __construct(
 		private readonly IAppConfig $config,
@@ -102,8 +101,8 @@ final class SmsGatewayClient implements GatewayClient {
 	#[Override]
 	public function fetchSentMessages(): array {
 		$messages = [];
-		foreach ($this->client()->ListMessages(['includeContent' => true]) as $state) {
-			array_push($messages, ...$this->sentMapper->toMessages($state));
+		foreach ($this->client()->listSentMessages() as $sent) {
+			array_push($messages, ...$this->sentMapper->toMessages($sent));
 		}
 
 		return $messages;
@@ -149,7 +148,7 @@ final class SmsGatewayClient implements GatewayClient {
 		];
 	}
 
-	private function client(): Client {
+	private function client(): RawSentMessagesClient {
 		if ($this->client !== null) {
 			return $this->client;
 		}
@@ -162,6 +161,6 @@ final class SmsGatewayClient implements GatewayClient {
 			throw new RuntimeException('SMSGate is not configured; set gateway_url, gateway_login, gateway_password');
 		}
 
-		return $this->client = new Client($login, $password, $url);
+		return $this->client = new RawSentMessagesClient($login, $password, $url);
 	}
 }
