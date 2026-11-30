@@ -1,19 +1,26 @@
-# 🦈 Fonzie - because SMS jumped the shark long ago
+# 🦈 Fonzie
 
 View, receive, and send SMS and MMS messages with an existing Android phone+plan using Nextcloud.
 
-Fonzie requires 1-way access from your phone to your Nextcloud.
-
 ![](screenshot.webp)
+
+*Fonzie: Because SMS jumped the shark long ago*
 
 ## User guide
 
+There's a Nextcloud app and a Mobile app.
+
 ### Setup
+
+#### Nextcloud app
 
 1. run `make package`
 1. copy tarball to server
 1. explode the tarball in a server app folder
 1. on server, run `occ app:enable fonzie`
+
+#### Mobile app
+
 1. run `make apk`
 1. sideload Fonzie android app on phone: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`
 1. start Fonzie on phone, log in
@@ -33,7 +40,9 @@ To check what's actually cached (the value is lazy-loaded, so `occ config:app:ge
 occ fonzie:inspect-contacts-cache <nextcloud-username>
 ```
 
-### Update Fonzie app on Nextcloud server
+### Update
+
+#### Nextcloud app
 
 1. run `make package`
 1. copy tarball to server
@@ -43,6 +52,10 @@ occ fonzie:inspect-contacts-cache <nextcloud-username>
 
 This is developer-centric for now.
 If this app is added to the [Nextcloud app store](https://apps.nextcloud.com), install & update will work like other apps in the store.
+
+#### Mobile app
+
+Same as [Setup → Mobile app, above](#mobile-app).
 
 ## Copyright and license
 
