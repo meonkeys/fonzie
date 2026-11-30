@@ -2,6 +2,9 @@
 
 View, receive, and send SMS and MMS messages with an existing Android phone+plan using Nextcloud.
 
+> [!CAUTION]
+> This is pre-alpha software. It might work or it might break. You may lose data.
+
 ![](screenshot.webp)
 
 *Fonzie: Because SMS jumped the shark long ago*
