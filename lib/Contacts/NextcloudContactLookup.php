@@ -17,7 +17,7 @@ use Override;
 final class NextcloudContactLookup implements ContactLookup {
 	private const string APP_ID = 'fonzie';
 
-	/** @var array<string, string>|null */
+	/** @var array<array-key, string>|null */
 	private ?array $names = null;
 
 	public function __construct(
@@ -41,7 +41,7 @@ final class NextcloudContactLookup implements ContactLookup {
 	 * current session user only -- contacts are personal, so one user must
 	 * never see names resolved from another user's address books.
 	 *
-	 * @return array<string, string>
+	 * @return array<array-key, string>
 	 */
 	private function names(): array {
 		if ($this->names === null) {

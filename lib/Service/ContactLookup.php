@@ -16,7 +16,7 @@ interface ContactLookup {
 	public function nameFor(string $address): ?string;
 
 	/**
-	 * @return array<string, string> normalized address => contact name
+	 * @return array<array-key, string> normalized address => contact name
 	 */
 	public function all(): array;
 }

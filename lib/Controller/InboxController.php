@@ -68,7 +68,7 @@ final class InboxController extends Controller {
 
 	/**
 	 * @param list<string> $addresses
-	 * @return array<string, string> address => contact name, for those that have one
+	 * @return array<array-key, string> address => contact name, for those that have one
 	 */
 	private function namesFor(array $addresses): array {
 		$names = [];
