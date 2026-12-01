@@ -1,6 +1,6 @@
 # 🦈 Fonzie
 
-View, receive, and send SMS and MMS messages with an existing Android phone+plan using Nextcloud.
+View, receive, and send SMS and MMS messages with an existing mobile phone+plan using Nextcloud.
 
 > [!CAUTION]
 > This is pre-alpha software. It might work or it might break. You may lose data.
@@ -9,13 +9,25 @@ View, receive, and send SMS and MMS messages with an existing Android phone+plan
 
 *Fonzie: Because SMS jumped the shark long ago*
 
-## User guide
+## Features
 
-There's a Nextcloud app and a Mobile app.
+- Nextcloud app works with Mobile app.
+- Mobile app is Android-only.
+- One-way network traffic from Phone to Nextcloud for sending and receiving messages. Send: http post, receive: long poll.
+- No dependency on Google (or other) services.
+- Does not work with RCS.
+- Android app is lightweight and battery-friendly.
+- Nextcloud Contacts is source of truth mapping names to phone numbers.
+- Supports MMS group texts.
+
+## User guide
 
 ### Setup
 
 #### Nextcloud app
+
+This is developer-centric for now (during pre-alpha).
+If this app is added to the [Nextcloud app store](https://apps.nextcloud.com), install & update will work like other apps in the store.
 
 1. run `make package`
 1. copy tarball to server
@@ -23,6 +35,9 @@ There's a Nextcloud app and a Mobile app.
 1. on server, run `occ app:enable fonzie`
 
 #### Mobile app
+
+This is developer-centric for now (during pre-alpha).
+If this app is added to F-Droid, install & update will work like other apps in F-Droid.
 
 1. run `make apk`
 1. sideload Fonzie android app on phone: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`
@@ -52,9 +67,6 @@ occ fonzie:inspect-contacts-cache <nextcloud-username>
 1. delete exploded app folder on server if it exists
 1. explode new-version tarball on server
 1. run `occ upgrade`
-
-This is developer-centric for now.
-If this app is added to the [Nextcloud app store](https://apps.nextcloud.com), install & update will work like other apps in the store.
 
 #### Mobile app
 
