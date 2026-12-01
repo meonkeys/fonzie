@@ -59,7 +59,8 @@ final class InboxController extends Controller {
 	public function contacts(): DataResponse {
 		$contacts = [];
 		foreach ($this->contacts->all() as $address => $name) {
-			$contacts[] = ['address' => $address, 'name' => $name];
+			// PHP turns numeric-string keys (e.g. short codes) into ints.
+			$contacts[] = ['address' => (string)$address, 'name' => $name];
 		}
 
 		return new DataResponse($contacts);
