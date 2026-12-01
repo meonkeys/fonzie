@@ -17,8 +17,10 @@ View, receive, and send SMS and MMS messages with an existing mobile phone+plan 
 - No dependency on Google (or other) services.
 - Does not work with RCS.
 - Android app is lightweight and battery-friendly.
-- Nextcloud Contacts is source of truth mapping names to phone numbers.
-- Supports MMS group texts.
+- Supports group texts.
+- Phone is source of truth for message data, including message read status.
+- Nextcloud Contacts is source of truth for mapping names to phone numbers.
+- Fonzie is a tool, not a source of truth.
 
 ## User guide
 

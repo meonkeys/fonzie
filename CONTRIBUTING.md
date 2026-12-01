@@ -1,5 +1,10 @@
 # Contributor guide
 
+## How to get code in
+
+- No "drive-by" patches. Plan to stick around for a bit.
+- For anything besides a very small bug fix, email the lead developer first and make sure they want your patch.
+
 ## Dev/test/build
 
 Everything runs in Docker, no local PHP/Nextcloud/Node install needed.
