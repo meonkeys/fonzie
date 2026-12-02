@@ -27,6 +27,7 @@ class SyncService : Service() {
     private lateinit var server: Server
     private lateinit var uploader: Uploader
     private lateinit var sender: Sender
+    private lateinit var connectivity: Connectivity
 
     /** One thread for uploads and reports, so they never race each other. */
     private val worker = Executors.newSingleThreadExecutor()
@@ -53,8 +54,11 @@ class SyncService : Service() {
         server = Server(account)
         uploader = Uploader(PhoneStore(contentResolver), server, settings)
         sender = Sender(this) { result -> worker.execute { report(result) } }
+        connectivity = Connectivity(this, ::onConnectivityChange)
         running = true
 
+        if (!connectivity.online) status(connectivity.offlineStatus())
+        connectivity.start(main)
         registerReceiver(sentReceiver, Sender.sentFilter, RECEIVER_NOT_EXPORTED)
         contentResolver.registerContentObserver(Uri.parse("content://mms-sms/"), true, observer)
         scheduleUpload()
@@ -65,11 +69,16 @@ class SyncService : Service() {
     override fun onDestroy() {
         running = false
         outboxThread?.interrupt()
+        connectivity.stop()
         contentResolver.unregisterContentObserver(observer)
         runCatching { unregisterReceiver(sentReceiver) }
         main.removeCallbacksAndMessages(null)
         worker.shutdownNow()
         super.onDestroy()
+    }
+
+    private fun onConnectivityChange(online: Boolean) {
+        if (online) scheduleUpload() else status(connectivity.offlineStatus())
     }
 
     /** The store changes several times per message (e.g. MMS parts): wait for it to settle. */
@@ -79,11 +88,13 @@ class SyncService : Service() {
     }
 
     private val uploadNow = Runnable {
+        if (!connectivity.online) return@Runnable
         worker.execute {
             try {
                 uploader.run()
                 status("Up to date")
             } catch (e: Exception) {
+                if (!connectivity.online) return@execute
                 status("Upload failed, retrying in a minute: ${e.message}")
                 main.postDelayed({ scheduleUpload() }, 60_000)
             }
@@ -94,14 +105,16 @@ class SyncService : Service() {
         var backoffMillis = INITIAL_BACKOFF_MILLIS
         while (running) {
             try {
+                connectivity.awaitOnline()
                 server.outbox(waitSeconds = 30).forEach(sender::send)
                 backoffMillis = INITIAL_BACKOFF_MILLIS
             } catch (e: InterruptedException) {
                 return
             } catch (e: Exception) {
+                if (!connectivity.online) continue
                 status("Can't reach Nextcloud, retrying: ${e.message}")
                 try {
-                    Thread.sleep(backoffMillis)
+                    connectivity.sleep(backoffMillis)
                 } catch (e: InterruptedException) {
                     return
                 }
