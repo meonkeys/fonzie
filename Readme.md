@@ -51,14 +51,7 @@ Open `https://NEXTCLOUD_SERVER/apps/fonzie/`.
 
 Fonzie pulls messages from the phone while you have it open.
 
-Conversations are labelled with a contact name if one matches, via a cache you refresh on demand (it won't pick up contact changes on its own):
-```
-occ fonzie:refresh-contacts <nextcloud-username>
-```
-To check what's actually cached (the value is lazy-loaded, so `occ config:app:get`/`user:setting` can't see it):
-```
-occ fonzie:inspect-contacts-cache <nextcloud-username>
-```
+Conversations are labelled with a name from your Nextcloud contacts when a phone number matches.
 
 ### Update
 
