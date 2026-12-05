@@ -9,10 +9,12 @@ declare(strict_types=1);
 
 namespace OCA\Fonzie\Db;
 
+use OCA\Fonzie\Model\Attachment;
 use OCA\Fonzie\Model\Direction;
 use OCA\Fonzie\Model\Message;
 use OCA\Fonzie\Model\Participants;
 use OCA\Fonzie\Service\MessageRepository;
+use OCA\Fonzie\Service\NotFoundException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\Exception;
 use OCP\IDBConnection;
@@ -38,12 +40,7 @@ final class MessageMapper extends QBMapper implements MessageRepository {
 	public function saveIfNew(string $userId, Message $message): bool {
 		$entity = new MessageEntity();
 		$entity->setUserId($userId);
-		$entity->setPhoneId($message->phoneId);
-		$entity->setParticipants($message->participants->key());
-		$entity->setDirection($message->direction->value);
-		$entity->setSender($message->sender);
-		$entity->setBody($message->body);
-		$entity->setSentAt($message->sentAt);
+		self::fill($entity, $message);
 
 		$this->db->beginTransaction();
 		try {
@@ -78,16 +75,69 @@ final class MessageMapper extends QBMapper implements MessageRepository {
 		);
 
 		return array_map(
-			static fn (MessageEntity $e) => new Message(
-				$e->getPhoneId(),
-				Participants::fromKey($e->getParticipants()),
-				Direction::from($e->getDirection()),
-				$e->getSender(),
-				$e->getBody() ?? '',
-				$e->getSentAt(),
-				$attachments[$e->getId()] ?? [],
-			),
+			static fn (MessageEntity $e) => self::toMessage($e, $attachments[$e->getId()] ?? []),
 			$entities,
+		);
+	}
+
+	#[Override]
+	public function findByPhoneId(string $userId, string $phoneId): ?Message {
+		$entity = $this->findEntityByPhoneId($userId, $phoneId);
+		if ($entity === null) {
+			return null;
+		}
+
+		$attachments = $this->attachments->findFor(AttachmentMapper::MESSAGE, [$entity->getId()]);
+		return self::toMessage($entity, $attachments[$entity->getId()] ?? []);
+	}
+
+	#[Override]
+	public function replace(string $userId, Message $message): void {
+		$entity = $this->findEntityByPhoneId($userId, $message->phoneId)
+			?? throw new NotFoundException("no message {$message->phoneId}");
+		self::fill($entity, $message);
+
+		$this->db->beginTransaction();
+		try {
+			$this->update($entity);
+			$this->attachments->deleteFor(AttachmentMapper::MESSAGE, $entity->getId());
+			$this->attachments->saveFor(AttachmentMapper::MESSAGE, $entity->getId(), $message->attachments);
+			$this->db->commit();
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	private function findEntityByPhoneId(string $userId, string $phoneId): ?MessageEntity {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('phone_id', $qb->createNamedParameter($phoneId)));
+
+		return $this->findEntities($qb)[0] ?? null;
+	}
+
+	private static function fill(MessageEntity $entity, Message $message): void {
+		$entity->setPhoneId($message->phoneId);
+		$entity->setParticipants($message->participants->key());
+		$entity->setDirection($message->direction->value);
+		$entity->setSender($message->sender);
+		$entity->setBody($message->body);
+		$entity->setSentAt($message->sentAt);
+	}
+
+	/** @param list<Attachment> $attachments */
+	private static function toMessage(MessageEntity $e, array $attachments): Message {
+		return new Message(
+			$e->getPhoneId(),
+			Participants::fromKey($e->getParticipants()),
+			Direction::from($e->getDirection()),
+			$e->getSender(),
+			$e->getBody() ?? '',
+			$e->getSentAt(),
+			$attachments,
 		);
 	}
 }

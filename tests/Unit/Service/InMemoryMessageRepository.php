@@ -31,6 +31,16 @@ final class InMemoryMessageRepository implements MessageRepository {
 	}
 
 	#[Override]
+	public function findByPhoneId(string $userId, string $phoneId): ?Message {
+		return $this->byUser[$userId][$phoneId] ?? null;
+	}
+
+	#[Override]
+	public function replace(string $userId, Message $message): void {
+		$this->byUser[$userId][$message->phoneId] = $message;
+	}
+
+	#[Override]
 	public function findAll(string $userId): array {
 		return array_values($this->byUser[$userId] ?? []);
 	}

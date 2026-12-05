@@ -15,7 +15,7 @@ class UploadPlanTest {
         val plan = UploadPlan.of(listOf(row(5, DONE), row(6, DONE)), now)
 
         assertEquals(listOf(5L, 6L), plan.upload)
-        assertEquals(6L, plan.cursor)
+        assertEquals(6L, plan.cursor?.id)
     }
 
     @Test
@@ -23,7 +23,7 @@ class UploadPlanTest {
         val plan = UploadPlan.of(listOf(row(5, SKIP), row(6, DONE)), now)
 
         assertEquals(listOf(6L), plan.upload)
-        assertEquals(6L, plan.cursor)
+        assertEquals(6L, plan.cursor?.id)
     }
 
     @Test
@@ -31,7 +31,7 @@ class UploadPlanTest {
         val plan = UploadPlan.of(listOf(row(5, DONE), row(6, IN_FLIGHT), row(7, DONE)), now)
 
         assertEquals(listOf(5L), plan.upload)
-        assertEquals(5L, plan.cursor)
+        assertEquals(5L, plan.cursor?.id)
     }
 
     @Test
@@ -39,7 +39,7 @@ class UploadPlanTest {
         val plan = UploadPlan.of(listOf(row(6, IN_FLIGHT, date = now - HOUR - 1), row(7, DONE)), now)
 
         assertEquals(listOf(7L), plan.upload)
-        assertEquals(7L, plan.cursor)
+        assertEquals(7L, plan.cursor?.id)
     }
 
     @Test

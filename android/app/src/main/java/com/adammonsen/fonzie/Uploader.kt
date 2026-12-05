@@ -8,18 +8,21 @@ class Uploader(private val store: PhoneStore, private val server: Server, privat
         for (table in PhoneStore.Table.entries) {
             // MMS pages are small because each message's attachments are loaded into memory.
             val pageSize = if (table == PhoneStore.Table.MMS) 25 else 500
-            if (settings.cursor(table) == null) {
-                settings.setCursor(table, store.lastIdBefore(table, System.currentTimeMillis() - FIRST_IMPORT_MILLIS))
+            val saved = settings.cursor(table)
+            if (saved == null || saved.isStale(store.dateOf(table, saved.id))) {
+                // Re-reading rows the server already has is fine: it ignores repeats.
+                val since = saved?.dateMillis ?: (System.currentTimeMillis() - FIRST_IMPORT_MILLIS)
+                settings.setCursor(table, store.lastRowBefore(table, since))
             }
             do {
-                val rows = store.rows(table, settings.cursor(table) ?: 0, pageSize)
+                val rows = store.rows(table, settings.cursor(table)!!.id, pageSize)
                 val plan = UploadPlan.of(rows, System.currentTimeMillis())
                 val messages = store.messages(table, plan.upload).filter { message ->
                     message.participants.isNotEmpty().also { if (!it) Log.w(TAG, "skipping ${message.phoneId}: no participants") }
                 }
                 for (batch in Batches.bySize(messages, MAX_BATCH_BYTES, ::sizeOf)) server.upload(batch)
                 plan.cursor?.let { settings.setCursor(table, it) }
-                val consumedWholePage = rows.size == pageSize && plan.cursor == rows.last().id
+                val consumedWholePage = rows.size == pageSize && plan.cursor?.id == rows.last().id
             } while (consumedWholePage)
         }
     }

@@ -19,11 +19,17 @@ class Settings(context: Context) {
             else putString("server", value.server).putString("loginName", value.loginName).putString("appPassword", value.appPassword)
         }.apply()
 
-    /** Highest row ID already uploaded, per phone table; null before the first upload. */
-    fun cursor(table: PhoneStore.Table): Long? =
-        if (prefs.contains("cursor.${table.prefix}")) prefs.getLong("cursor.${table.prefix}", 0) else null
+    /** Per phone table; null before the first upload, or if saved by a version that kept no date. */
+    fun cursor(table: PhoneStore.Table): UploadCursor? {
+        val id = "cursor.${table.prefix}"
+        val date = "cursorDate.${table.prefix}"
+        return if (prefs.contains(id) && prefs.contains(date)) UploadCursor(prefs.getLong(id, 0), prefs.getLong(date, 0)) else null
+    }
 
-    fun setCursor(table: PhoneStore.Table, id: Long) = prefs.edit().putLong("cursor.${table.prefix}", id).apply()
+    fun setCursor(table: PhoneStore.Table, cursor: UploadCursor) = prefs.edit()
+        .putLong("cursor.${table.prefix}", cursor.id)
+        .putLong("cursorDate.${table.prefix}", cursor.dateMillis)
+        .apply()
 
     /** One line for the main screen: what the background sync last did. */
     var status: String

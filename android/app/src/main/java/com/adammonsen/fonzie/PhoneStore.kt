@@ -23,19 +23,27 @@ class PhoneStore(private val resolver: ContentResolver) {
         else arrayOf("_id", "date", table.stateColumn)
         return resolver.query(table.uri, columns, "_id > ?", arrayOf("$afterId"), "_id ASC LIMIT $limit")?.use { c ->
             c.map {
-                val date = if (table == Table.MMS) c.getLong(1) * 1000 else c.getLong(1)
+                val date = toMillis(table, c.getLong(1))
                 val state = if (table == Table.MMS) mmsState(c.getInt(2), c.getInt(3)) else smsState(c.getInt(2))
                 UploadPlan.Row(c.getLong(0), state, date)
             }
         } ?: emptyList()
     }
 
-    /** The newest row from before [millis], or 0 if there's none. */
-    fun lastIdBefore(table: Table, millis: Long): Long {
+    /** The newest row from before [millis], or ID 0 if there's none. */
+    fun lastRowBefore(table: Table, millis: Long): UploadCursor {
         val date = if (table == Table.MMS) millis / 1000 else millis
-        return resolver.query(table.uri, arrayOf("_id"), "date < ?", arrayOf("$date"), "_id DESC LIMIT 1")
-            ?.use { c -> if (c.moveToFirst()) c.getLong(0) else 0 } ?: 0
+        return resolver.query(table.uri, arrayOf("_id", "date"), "date < ?", arrayOf("$date"), "_id DESC LIMIT 1")
+            ?.use { c -> if (c.moveToFirst()) UploadCursor(c.getLong(0), toMillis(table, c.getLong(1))) else null }
+            ?: UploadCursor(0, 0)
     }
+
+    /** Null if there's no such row. */
+    fun dateOf(table: Table, id: Long): Long? =
+        resolver.query(table.uri, arrayOf("date"), "_id = ?", arrayOf("$id"), null)
+            ?.use { c -> if (c.moveToFirst()) toMillis(table, c.getLong(0)) else null }
+
+    private fun toMillis(table: Table, date: Long) = if (table == Table.MMS) date * 1000 else date
 
     fun messages(table: Table, ids: List<Long>): List<PhoneMessage> {
         if (ids.isEmpty()) return emptyList()

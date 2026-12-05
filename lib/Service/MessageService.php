@@ -21,7 +21,9 @@ final class MessageService {
 
 	/**
 	 * The phone may upload a message more than once (retries, re-imports):
-	 * its phone ID makes every repeat a no-op.
+	 * same phone ID and time means a repeat, which is a no-op. Android
+	 * reuses a deleted message's ID for the next one, so the same ID at a
+	 * different time is a new message that replaces the deleted one.
 	 *
 	 * @param list<Message> $messages
 	 * @return int how many were new
@@ -29,7 +31,13 @@ final class MessageService {
 	public function ingest(string $userId, array $messages): int {
 		$stored = 0;
 		foreach ($messages as $message) {
-			if ($this->repository->saveIfNew($userId, $message)) {
+			$existing = $this->repository->findByPhoneId($userId, $message->phoneId);
+			if ($existing === null) {
+				if ($this->repository->saveIfNew($userId, $message)) {
+					$stored++;
+				}
+			} elseif ($existing->sentAt !== $message->sentAt) {
+				$this->repository->replace($userId, $message);
 				$stored++;
 			}
 		}

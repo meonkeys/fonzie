@@ -17,6 +17,11 @@ interface MessageRepository {
 	 */
 	public function saveIfNew(string $userId, Message $message): bool;
 
+	public function findByPhoneId(string $userId, string $phoneId): ?Message;
+
+	/** Overwrites the message with the same phone ID, attachments included. */
+	public function replace(string $userId, Message $message): void;
+
 	/** @return list<Message> */
 	public function findAll(string $userId): array;
 }
