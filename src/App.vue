@@ -557,21 +557,22 @@ export default {
 /* Room below the bubble for the reactions, which hang off its bottom edge. */
 .fonzie__messages .fonzie__message--reacted {
 	position: relative;
-	margin-bottom: 16px;
+	padding-bottom: 16px;
+	margin-bottom: 18px;
 }
 
 /* A circle for one reaction, stretching into a pill for several. */
 .fonzie__reactions {
 	position: absolute;
 	right: 8px;
-	bottom: -14px;
-	min-width: 24px;
-	height: 24px;
+	bottom: -15px;
+	min-width: 30px;
+	height: 30px;
 	padding: 0 4px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-size: 0.85em;
+	font-size: 1.2em;
 	/* Bubble-colored, ringed in the page color so it looks cut out of the edge. */
 	background-color: inherit;
 	border: 2px solid var(--color-main-background);
