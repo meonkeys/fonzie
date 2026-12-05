@@ -57,8 +57,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				</h2>
 
 				<ul v-if="selectedConversation" ref="messages" class="fonzie__messages">
-					<template v-for="(message, index) in selectedConversation.messages" :key="message.phoneId">
-						<li v-if="isNewDay(selectedConversation.messages, index)" class="fonzie__day-separator">
+					<template v-for="(message, index) in threadMessages" :key="message.phoneId">
+						<li v-if="isNewDay(threadMessages, index)" class="fonzie__day-separator">
 							{{ formatDaySeparator(message.sentAt) }}
 						</li>
 						<li :class="'fonzie__message--' + message.direction">
@@ -66,12 +66,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 								{{ nameFor(message.sender) ?? message.sender }}
 							</span>
 							<Attachments :attachments="message.attachments" />
-							<span v-if="reactionOf(message)" class="fonzie__message-body" :title="message.body">
-								{{ reactionOf(message).emoji }}
-								<span class="fonzie__reaction-quote">“{{ reactionOf(message).quoted }}”</span>
-							</span>
-							<span v-else-if="message.body" class="fonzie__message-body">{{ message.body }}</span>
+							<span v-if="message.body" class="fonzie__message-body">{{ message.body }}</span>
 							<span class="fonzie__message-time">{{ formatTime(message.sentAt) }}</span>
+							<span v-if="message.reactions.length" class="fonzie__reactions">
+								<span
+									v-for="(r, i) in message.reactions"
+									:key="i"
+									:title="r.direction === 'out' ? 'You' : (nameFor(r.sender) ?? r.sender)">{{ r.emoji }}</span>
+							</span>
 						</li>
 					</template>
 					<li
@@ -139,7 +141,7 @@ import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcContent from '@nextcloud/vue/components/NcContent'
 import Attachments from './Attachments.vue'
-import { preview, reaction, title, withOutbox } from './conversations.mjs'
+import { preview, title, withOutbox, withReactions } from './conversations.mjs'
 
 const POLL_MILLIS = 15000
 /** While something is waiting to be sent, check more often so its status updates promptly. */
@@ -181,6 +183,10 @@ export default {
 
 		selectedConversation() {
 			return this.allConversations.find((c) => c.key === this.selectedKey) ?? null
+		},
+
+		threadMessages() {
+			return withReactions(this.selectedConversation?.messages ?? [])
 		},
 
 		isGroup() {
@@ -256,10 +262,6 @@ export default {
 
 		previewOf(conversation) {
 			return preview(conversation)
-		},
-
-		reactionOf(message) {
-			return reaction(message.body)
 		},
 
 		nameFor(address) {
@@ -552,9 +554,9 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-.fonzie__reaction-quote {
-	color: var(--color-text-maxcontrast);
-	font-style: italic;
+.fonzie__reactions {
+	display: block;
+	text-align: right;
 }
 
 .fonzie__message--pending {

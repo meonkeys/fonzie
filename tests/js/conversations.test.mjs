@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { preview, reaction, title, withOutbox } from '../../src/conversations.mjs'
+import { preview, reaction, title, withOutbox, withReactions } from '../../src/conversations.mjs'
 
 const message = (sentAt, body = 'hi', attachments = []) => ({ sentAt, body, attachments, direction: 'in' })
 const conversation = (key, messages) => ({ key, participants: key.split(','), names: {}, messages })
@@ -63,6 +63,21 @@ test('ordinary messages are not reactions', () => {
 	assert.equal(reaction('Loved “the movie” and the popcorn'), null)
 })
 
-test('preview shows reactions as emoji', () => {
-	assert.equal(preview({ messages: [message(1, 'Liked “hi”')], pending: [] }), '👍 “hi”')
+test('reactions attach to the message they react to', () => {
+	const messages = withReactions([message(1, 'hi'), { ...message(2, 'Liked “hi”'), sender: '+1555' }])
+
+	assert.deepEqual(messages.map((m) => m.body), ['hi'])
+	assert.deepEqual(messages[0].reactions, [{ emoji: '👍', sender: '+1555', direction: 'in' }])
+})
+
+test('reactions attach to the most recent matching message', () => {
+	const messages = withReactions([message(1, 'ok'), message(2, 'ok'), message(3, 'Loved “ok”')])
+
+	assert.deepEqual(messages.map((m) => m.reactions.length), [0, 1])
+})
+
+test('reactions to messages that are not here stay as text', () => {
+	const messages = withReactions([message(1, 'Liked “long gone”')])
+
+	assert.deepEqual(messages.map((m) => m.body), ['Liked “long gone”'])
 })

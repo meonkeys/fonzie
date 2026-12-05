@@ -68,12 +68,27 @@ export function reaction(body) {
 	return { emoji: emoji ?? REACTION_EMOJI[verb], quoted }
 }
 
+/**
+ * Gives each message a `reactions` list and moves reaction texts into the
+ * list of the most recent earlier message they quote. A reaction whose
+ * message isn't found stays as an ordinary message.
+ */
+export function withReactions(messages) {
+	const result = []
+	for (const message of messages) {
+		const r = reaction(message.body)
+		const target = r && result.findLast((m) => m.body === r.quoted)
+		if (target) {
+			target.reactions.push({ emoji: r.emoji, sender: message.sender, direction: message.direction })
+		} else {
+			result.push({ ...message, reactions: [] })
+		}
+	}
+	return result
+}
+
 /** A message's text, or a note about its attachments if it has no text. */
 export function summary(message) {
-	const r = reaction(message.body)
-	if (r) {
-		return `${r.emoji} “${r.quoted}”`
-	}
 	if (message.body) {
 		return message.body
 	}
