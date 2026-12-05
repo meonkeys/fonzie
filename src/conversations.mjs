@@ -90,8 +90,12 @@ export function withReactions(messages) {
 	return result
 }
 
-/** A message's text, or a note about its attachments if it has no text. */
+/** A message's text (reactions as emoji), or a note about its attachments if it has no text. */
 export function summary(message) {
+	const r = reaction(message.body)
+	if (r) {
+		return `${r.emoji} “${r.quoted}”`
+	}
 	if (message.body) {
 		return message.body
 	}

@@ -46,6 +46,10 @@ test('preview describes attachment-only messages', () => {
 	assert.equal(preview({ messages: [message(1, '', [photo, photo])], pending: [] }), '📎 2 attachments')
 })
 
+test('preview shows reactions as emoji', () => {
+	assert.equal(preview({ messages: [message(1, 'Liked “hi”')], pending: [] }), '👍 “hi”')
+})
+
 test('preview shows the newest unsent message and its state', () => {
 	const failed = { ...pending(1, ['+1555'], 200, 'hello'), status: 'failed' }
 
