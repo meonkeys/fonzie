@@ -77,10 +77,10 @@ release:
 	cp android/app/build/outputs/apk/release/app-release.apk build/$(APP)-$(VERSION).apk
 	@echo "APK written to build/$(APP)-$(VERSION).apk"
 
-# Store icon for F-Droid. Needs rsvg-convert (librsvg) on the host.
-# Crops to the middle 72x72, the part an Android launcher shows.
+# Regenerate launcher + F-Droid store icons from android/icon.svg.
+# Needs python3 and rsvg-convert (librsvg) on the host.
 icon:
-	sed 's/viewBox="0 0 108 108"/viewBox="18 18 72 72"/' android/icon.svg \
+	python3 android/icon.py \
 		| rsvg-convert -w 512 -h 512 -o android/fastlane/metadata/android/en-US/images/icon.png
 
 # cs = coding standards
