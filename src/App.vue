@@ -66,7 +66,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 								{{ nameFor(message.sender) ?? message.sender }}
 							</span>
 							<Attachments :attachments="message.attachments" />
-							<span v-if="message.body" class="fonzie__message-body">{{ message.body }}</span>
+							<span v-if="reactionOf(message)" class="fonzie__message-body" :title="message.body">
+								{{ reactionOf(message).emoji }}
+								<span class="fonzie__reaction-quote">“{{ reactionOf(message).quoted }}”</span>
+							</span>
+							<span v-else-if="message.body" class="fonzie__message-body">{{ message.body }}</span>
 							<span class="fonzie__message-time">{{ formatTime(message.sentAt) }}</span>
 						</li>
 					</template>
@@ -135,7 +139,7 @@ import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcContent from '@nextcloud/vue/components/NcContent'
 import Attachments from './Attachments.vue'
-import { preview, title, withOutbox } from './conversations.mjs'
+import { preview, reaction, title, withOutbox } from './conversations.mjs'
 
 const POLL_MILLIS = 15000
 /** While something is waiting to be sent, check more often so its status updates promptly. */
@@ -252,6 +256,10 @@ export default {
 
 		previewOf(conversation) {
 			return preview(conversation)
+		},
+
+		reactionOf(message) {
+			return reaction(message.body)
 		},
 
 		nameFor(address) {
@@ -542,6 +550,11 @@ export default {
 	font-size: 0.8em;
 	font-weight: bold;
 	color: var(--color-text-maxcontrast);
+}
+
+.fonzie__reaction-quote {
+	color: var(--color-text-maxcontrast);
+	font-style: italic;
 }
 
 .fonzie__message--pending {

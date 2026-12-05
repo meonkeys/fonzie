@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { preview, title, withOutbox } from '../../src/conversations.mjs'
+import { preview, reaction, title, withOutbox } from '../../src/conversations.mjs'
 
 const message = (sentAt, body = 'hi', attachments = []) => ({ sentAt, body, attachments, direction: 'in' })
 const conversation = (key, messages) => ({ key, participants: key.split(','), names: {}, messages })
@@ -50,4 +50,19 @@ test('preview shows the newest unsent message and its state', () => {
 	const failed = { ...pending(1, ['+1555'], 200, 'hello'), status: 'failed' }
 
 	assert.equal(preview({ messages: [message(100)], pending: [failed] }), 'Failed: hello')
+})
+
+test('reactions from iPhones read as an emoji and what they react to', () => {
+	assert.deepEqual(reaction('Loved “see you soon”'), { emoji: '❤️', quoted: 'see you soon' })
+	assert.deepEqual(reaction('Laughed at "ha"'), { emoji: '😂', quoted: 'ha' })
+	assert.deepEqual(reaction('Reacted 🎉 to “we won”'), { emoji: '🎉', quoted: 'we won' })
+})
+
+test('ordinary messages are not reactions', () => {
+	assert.equal(reaction('Liked it, thanks'), null)
+	assert.equal(reaction('Loved “the movie” and the popcorn'), null)
+})
+
+test('preview shows reactions as emoji', () => {
+	assert.equal(preview({ messages: [message(1, 'Liked “hi”')], pending: [] }), '👍 “hi”')
 })

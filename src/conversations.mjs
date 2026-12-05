@@ -46,8 +46,34 @@ export function preview(conversation) {
 	return lastMessage ? summary(lastMessage) : ''
 }
 
+// iPhones send reactions ("tapbacks") to non-iPhones as plain text, e.g.
+// `Loved “see you soon”`. Newer iOS also sends `Reacted 🎉 to “…”`.
+const REACTION_EMOJI = {
+	Liked: '👍',
+	Loved: '❤️',
+	Disliked: '👎',
+	'Laughed at': '😂',
+	Emphasized: '‼️',
+	Questioned: '❓',
+}
+const REACTION = new RegExp(`^(?:(${Object.keys(REACTION_EMOJI).join('|')})|Reacted (\\S+) to) [“"](.*)[”"]$`, 's')
+
+/** @returns {{emoji: string, quoted: string} | null} */
+export function reaction(body) {
+	const match = REACTION.exec(body ?? '')
+	if (!match) {
+		return null
+	}
+	const [, verb, emoji, quoted] = match
+	return { emoji: emoji ?? REACTION_EMOJI[verb], quoted }
+}
+
 /** A message's text, or a note about its attachments if it has no text. */
 export function summary(message) {
+	const r = reaction(message.body)
+	if (r) {
+		return `${r.emoji} “${r.quoted}”`
+	}
 	if (message.body) {
 		return message.body
 	}
