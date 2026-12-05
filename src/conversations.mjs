@@ -47,7 +47,9 @@ export function preview(conversation) {
 }
 
 // iPhones send reactions ("tapbacks") to non-iPhones as plain text, e.g.
-// `Loved “see you soon”`. Newer iOS also sends `Reacted 🎉 to “…”`.
+// `Loved “see you soon”`. Newer iOS also sends `Reacted 🎉 to “…”`, and some
+// phones send just `🎉 to “…”`. `\S*` after the emoji keeps skin tones and
+// multi-part emoji together.
 const REACTION_EMOJI = {
 	Liked: '👍',
 	Loved: '❤️',
@@ -56,7 +58,7 @@ const REACTION_EMOJI = {
 	Emphasized: '‼️',
 	Questioned: '❓',
 }
-const REACTION = new RegExp(`^(?:(${Object.keys(REACTION_EMOJI).join('|')})|Reacted (\\S+) to) [“"](.*)[”"]$`, 's')
+const REACTION = new RegExp(`^(?:(${Object.keys(REACTION_EMOJI).join('|')})|(?:Reacted )?(\\p{Extended_Pictographic}\\S*) to) [“"](.*)[”"]$`, 'su')
 
 /** @returns {{emoji: string, quoted: string} | null} */
 export function reaction(body) {

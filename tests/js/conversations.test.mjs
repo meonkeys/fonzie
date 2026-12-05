@@ -58,6 +58,11 @@ test('reactions from iPhones read as an emoji and what they react to', () => {
 	assert.deepEqual(reaction('Reacted 🎉 to “we won”'), { emoji: '🎉', quoted: 'we won' })
 })
 
+test('reactions can start with the emoji', () => {
+	assert.deepEqual(reaction('👍 to “Great to meet you!”'), { emoji: '👍', quoted: 'Great to meet you!' })
+	assert.equal(reaction('Talk to “Bob”'), null)
+})
+
 test('ordinary messages are not reactions', () => {
 	assert.equal(reaction('Liked it, thanks'), null)
 	assert.equal(reaction('Loved “the movie” and the popcorn'), null)
