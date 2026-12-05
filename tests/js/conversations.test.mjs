@@ -77,6 +77,16 @@ test('reactions attach to the message they react to', () => {
 	assert.deepEqual(messages[0].reactions, [{ emoji: '👍', sender: '+1555', direction: 'in' }])
 })
 
+test('reactions from several people all attach to the message', () => {
+	const messages = withReactions([
+		message(1, 'hi'),
+		{ ...message(2, 'Liked “hi”'), sender: '+1555' },
+		{ ...message(3, 'Loved “hi”'), sender: '+1666' },
+	])
+
+	assert.deepEqual(messages[0].reactions.map((r) => [r.emoji, r.sender]), [['👍', '+1555'], ['❤️', '+1666']])
+})
+
 test('reactions attach to the most recent matching message', () => {
 	const messages = withReactions([message(1, 'ok'), message(2, 'ok'), message(3, 'Loved “ok”')])
 

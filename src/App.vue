@@ -61,7 +61,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						<li v-if="isNewDay(threadMessages, index)" class="fonzie__day-separator">
 							{{ formatDaySeparator(message.sentAt) }}
 						</li>
-						<li :class="'fonzie__message--' + message.direction">
+						<li :class="['fonzie__message--' + message.direction, { 'fonzie__message--reacted': message.reactions.length }]">
 							<span v-if="isGroup && message.direction === 'in'" class="fonzie__sender">
 								{{ nameFor(message.sender) ?? message.sender }}
 							</span>
@@ -554,9 +554,28 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
+/* Room below the bubble for the reactions, which hang off its bottom edge. */
+.fonzie__messages .fonzie__message--reacted {
+	position: relative;
+	margin-bottom: 16px;
+}
+
+/* A circle for one reaction, stretching into a pill for several. */
 .fonzie__reactions {
-	display: block;
-	text-align: right;
+	position: absolute;
+	right: 8px;
+	bottom: -14px;
+	min-width: 24px;
+	height: 24px;
+	padding: 0 4px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.85em;
+	/* Bubble-colored, ringed in the page color so it looks cut out of the edge. */
+	background-color: inherit;
+	border: 2px solid var(--color-main-background);
+	border-radius: var(--border-radius-pill);
 }
 
 .fonzie__message--pending {
