@@ -59,7 +59,7 @@ const REACTION_EMOJI = {
 	Emphasized: '‼️',
 	Questioned: '❓',
 }
-const REACTION = new RegExp(`^(?:(${Object.keys(REACTION_EMOJI).join('|')})|(?:Reacted )?\u200B?(\\p{Extended_Pictographic}[^\\s\u200B]*)\u200B? to) [“"]\\s*(.*?)\\s*[”"]$`, 'su')
+const REACTION = new RegExp(`^\\s*(?:(${Object.keys(REACTION_EMOJI).join('|')})|(?:Reacted )?\u200B?(\\p{Extended_Pictographic}[^\\s\u200B]*)\u200B? to) [“"]\\s*(.*?)\\s*[”"]\\s*$`, 'su')
 
 /** @returns {{emoji: string, quoted: string} | null} */
 export function reaction(body) {
