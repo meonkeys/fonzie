@@ -1,0 +1,15 @@
+Fonzie lets you read and send your phone's SMS and MMS messages from a web browser, using your own Nextcloud server and your existing phone and plan.
+
+This app is the phone half. It needs the Fonzie app installed on your Nextcloud server.
+
+<ul>
+<li>Log in with your Nextcloud account; no other accounts or services.</li>
+<li>Supports group texts and picture messages (MMS).</li>
+<li>Your phone stays the source of truth for messages and read status.</li>
+<li>The phone only makes outgoing connections to your Nextcloud server. No Google services, no push notification service.</li>
+<li>Does not need to be your default SMS app.</li>
+</ul>
+
+Fonzie is pre-alpha software. It might work or it might break. You may lose data.
+
+RCS (chat features) is not supported.

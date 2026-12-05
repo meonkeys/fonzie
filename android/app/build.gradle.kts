@@ -2,6 +2,10 @@ plugins {
     id("com.android.application")
 }
 
+// Release signing is opt-in so F-Droid (and anyone without the key) can still
+// build an unsigned release APK. See `make release`.
+val releaseKeystore: String? = System.getenv("FONZIE_KEYSTORE")
+
 android {
     namespace = "com.adammonsen.fonzie"
     compileSdk = 36
@@ -12,6 +16,26 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.0.3"
+    }
+    // A blob encrypted for Google Play that F-Droid rejects.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+    if (releaseKeystore != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("FONZIE_KEYSTORE_PASSWORD")
+                keyAlias = "fonzie"
+                keyPassword = System.getenv("FONZIE_KEYSTORE_PASSWORD")
+            }
+        }
+        buildTypes {
+            getByName("release") {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
     }
 }
 

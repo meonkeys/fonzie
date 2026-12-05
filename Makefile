@@ -15,11 +15,16 @@ RUN = docker run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$$PWD":/app 
 # Gradle's cache and the debug signing key live in android/.home so they
 # survive between runs (and builds work offline). Java ignores $HOME, so
 # each tool gets its own variable.
-GRADLE = docker run --rm --user "$$(id -u):$$(id -g)" -v "$$PWD":/app -w /app/android \
-	-e GRADLE_USER_HOME=/app/android/.home/gradle -e ANDROID_USER_HOME=/app/android/.home/android \
-	$(APP)-android gradle --no-daemon --quiet
+ANDROID_RUN = docker run --rm --user "$$(id -u):$$(id -g)" -v "$$PWD":/app -w /app/android \
+	-e GRADLE_USER_HOME=/app/android/.home/gradle -e ANDROID_USER_HOME=/app/android/.home/android
+GRADLE = $(ANDROID_RUN) $(APP)-android gradle --no-daemon --quiet
 
-.PHONY: setup test test-php test-js test-android lint cs-fix assets package apk dev-up dev-down dev-enable
+# The release key must outlive this repo checkout: losing it means users
+# can't update without uninstalling. Back it up.
+KEYSTORE ?= $(HOME)/.android/fonzie-release.jks
+VERSION = $(shell sed -n 's/.*versionName = "\(.*\)"/\1/p' android/app/build.gradle.kts)
+
+.PHONY: setup test test-php test-js test-android lint cs-fix assets package apk keystore release icon dev-up dev-down dev-enable
 
 # Files/dirs that are only for dev/test/build, not needed to run the app.
 PACKAGE_EXCLUDE = .git .gitignore .dockerignore .php-cs-fixer.cache \
@@ -51,6 +56,32 @@ test-android:
 apk:
 	$(GRADLE) assembleDebug
 	@echo "APK written to android/app/build/outputs/apk/debug/app-debug.apk"
+
+# One-time: create the release signing key (prompts for a password).
+keystore:
+	@test ! -e "$(KEYSTORE)" || { echo "$(KEYSTORE) already exists"; exit 1; }
+	mkdir -p "$(dir $(KEYSTORE))"
+	docker run --rm -it --user "$$(id -u):$$(id -g)" -v "$(dir $(KEYSTORE))":/keys $(APP)-android \
+		keytool -genkeypair -keystore /keys/$(notdir $(KEYSTORE)) -alias fonzie \
+		-keyalg RSA -keysize 4096 -validity 36500 -dname "CN=Fonzie"
+
+# Signed phone app for publishing (F-Droid checks its own build matches this).
+# Needs FONZIE_KEYSTORE_PASSWORD in the environment.
+release:
+	@test -f "$(KEYSTORE)" || { echo "No keystore at $(KEYSTORE). Run: make keystore"; exit 1; }
+	@test -n "$$FONZIE_KEYSTORE_PASSWORD" || { echo "Set FONZIE_KEYSTORE_PASSWORD"; exit 1; }
+	$(ANDROID_RUN) -v "$(KEYSTORE)":/keystore.jks:ro \
+		-e FONZIE_KEYSTORE=/keystore.jks -e FONZIE_KEYSTORE_PASSWORD \
+		$(APP)-android gradle --no-daemon --quiet assembleRelease
+	mkdir -p build
+	cp android/app/build/outputs/apk/release/app-release.apk build/$(APP)-$(VERSION).apk
+	@echo "APK written to build/$(APP)-$(VERSION).apk"
+
+# Store icon for F-Droid. Needs rsvg-convert (librsvg) on the host.
+# Crops to the middle 72x72, the part an Android launcher shows.
+icon:
+	sed 's/viewBox="0 0 108 108"/viewBox="18 18 72 72"/' android/icon.svg \
+		| rsvg-convert -w 512 -h 512 -o android/fastlane/metadata/android/en-US/images/icon.png
 
 # cs = coding standards
 lint:

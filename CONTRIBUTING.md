@@ -28,6 +28,20 @@ If the mobile app gets a 400 error on login, you may have to do something like t
 docker compose exec nextcloud php occ config:system:set trusted_domains 1 --value=NEXTCLOUD_SERVER_IP_OR_HOSTNAME
 ```
 
+## Releasing
+
+One tag (`vX.Y.Z`) releases both apps.
+F-Droid builds the phone app from the tag and publishes it only if its build matches our signed APK byte for byte ([reproducible builds](https://f-droid.org/docs/Reproducible_Builds/)).
+
+One-time: `make keystore`, then back up the keystore file and its password.
+Lose either and phone users must uninstall to update.
+
+1. Bump `versionName` and `versionCode` in `android/app/build.gradle.kts` and `<version>` in `appinfo/info.xml`.
+1. Add `android/fastlane/metadata/android/en-US/changelogs/VERSIONCODE.txt` (500 characters max).
+1. Commit, tag `vX.Y.Z`, push the commit and tag.
+1. From a clean checkout of the tag, `make release`.
+1. Attach `build/fonzie-X.Y.Z.apk` to a GitHub release named `vX.Y.Z`.
+
 ## AI Policy
 
 This is not a vibe-coded app.

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mirrors android/icon.svg; keep the two in sync. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="55"
+        android:pivotY="55"
+        android:scaleX="0.8"
+        android:scaleY="0.8"
+        android:translateX="-1"
+        android:translateY="-1">
+        <path
+            android:fillColor="#7C9CB5"
+            android:pathData="M44,45.5 C48,40 52,34 57,30 C57,36 58,41 61,46 Z" />
+        <path
+            android:fillColor="#7C9CB5"
+            android:pathData="M44,63 C46,69 46,73 44,78 C50,74 54,69 56,64 Z" />
+        <path
+            android:fillColor="#7C9CB5"
+            android:pathData="M20,57 C26,47 40,44 56,45 C66,46 74,50 79,54 L90,40 C88,47 87,52 86,57 C87,62 88,66 90,73 L79,60 C72,65 60,68 46,68 C34,68 25,64 20,57 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M21,58.5 C28,62 38,63.5 48,63.5 C58,63.5 66,62 74,59.5 C67,65 57,68 46,68 C34,68 26,64.5 21,58.5 Z" />
+        <path
+            android:strokeColor="#3F5F78"
+            android:strokeWidth="1.4"
+            android:strokeLineCap="round"
+            android:pathData="M38,51 Q39.5,54 38,57 M41.5,51 Q43,54 41.5,57 M45,51 Q46.5,54 45,57" />
+        <path
+            android:fillColor="#1B2A36"
+            android:pathData="M29,52.5 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 Z" />
+    </group>
+</vector>

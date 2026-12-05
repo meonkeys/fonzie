@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Source for fastlane icon.png (make icon). res/drawable/ic_launcher_foreground.xml mirrors these paths. -->
+  <rect width="108" height="108" fill="#0B5E8E"/>
+  <g transform="translate(54 54) scale(0.8) translate(-55 -55)">
+    <path fill="#7C9CB5" d="M44,45.5 C48,40 52,34 57,30 C57,36 58,41 61,46 Z"/>
+    <path fill="#7C9CB5" d="M44,63 C46,69 46,73 44,78 C50,74 54,69 56,64 Z"/>
+    <path fill="#7C9CB5" d="M20,57 C26,47 40,44 56,45 C66,46 74,50 79,54 L90,40 C88,47 87,52 86,57 C87,62 88,66 90,73 L79,60 C72,65 60,68 46,68 C34,68 25,64 20,57 Z"/>
+    <path fill="#FFFFFF" d="M21,58.5 C28,62 38,63.5 48,63.5 C58,63.5 66,62 74,59.5 C67,65 57,68 46,68 C34,68 26,64.5 21,58.5 Z"/>
+    <path fill="none" stroke="#3F5F78" stroke-width="1.4" stroke-linecap="round" d="M38,51 Q39.5,54 38,57 M41.5,51 Q43,54 41.5,57 M45,51 Q46.5,54 45,57"/>
+    <path fill="#1B2A36" d="M29,52.5 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 Z"/>
+  </g>
+</svg>
