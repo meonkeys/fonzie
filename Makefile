@@ -99,7 +99,7 @@ assets:
 # server (Apps > upload). Vendors production-only PHP deps fresh (the repo's
 # own composer/ has dev tooling like psalm/phpunit that shouldn't ship).
 package: assets
-	rm -rf build
+	$(RM) -r build
 	mkdir -p build/$(APP)
 	rsync -a $(foreach x,$(PACKAGE_EXCLUDE),--exclude='$(x)') ./ build/$(APP)/
 	docker build --target test -t $(APP)-test .
