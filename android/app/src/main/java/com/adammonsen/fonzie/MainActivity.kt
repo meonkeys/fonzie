@@ -9,6 +9,9 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.StyleSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -54,7 +57,7 @@ class MainActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
                 .apply { setMargins(0, dp(16), 0, dp(16)) }
         }
-        log = text().apply { setTextIsSelectable(true) }
+        log = text(sizeSp = LOG_SP).apply { typeface = Typeface.MONOSPACE; setTextIsSelectable(true) }
 
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -87,7 +90,7 @@ class MainActivity : Activity() {
         logoutButton.visibility = visibleIf(account != null)
         divider.visibility = visibleIf(account != null && permitted)
         log.visibility = visibleIf(account != null && permitted)
-        log.text = settings.status
+        log.text = styledLog(settings.status)
         status.text = when {
             loggingIn -> "Finish logging in in your browser, then come back here."
             account == null -> "Enter your Nextcloud address to get started."
@@ -95,6 +98,22 @@ class MainActivity : Activity() {
             else -> "Logged in as ${account.loginName} at\n${account.server}"
         }
         if (account != null && permitted) SyncService.start(this)
+    }
+
+    /** Newest entry reads "from <time> until now". */
+    private fun styledLog(raw: String): CharSequence {
+        val out = SpannableStringBuilder()
+        StatusLog.entries(raw).forEachIndexed { i, entry ->
+            if (i == 0) {
+                out.append("from", StyleSpan(Typeface.ITALIC), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                out.append(" ${entry.time} ")
+                out.append("until now", StyleSpan(Typeface.ITALIC), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                out.append(": ${entry.text}")
+            } else {
+                out.append("\n\n${entry.time}: ${entry.text}")
+            }
+        }
+        return out
     }
 
     private fun logIn() {
@@ -149,6 +168,7 @@ class MainActivity : Activity() {
 
     private companion object {
         const val BODY_SP = 18f
+        const val LOG_SP = 14f
         const val TITLE_SP = 32f
         val PERMISSIONS = arrayOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.POST_NOTIFICATIONS)
     }

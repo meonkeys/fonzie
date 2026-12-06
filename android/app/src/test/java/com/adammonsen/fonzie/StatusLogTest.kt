@@ -16,7 +16,15 @@ class StatusLogTest {
     }
 
     @Test
-    fun aRepeatReplacesTheNewestLineWithTheLatestTime() {
-        assertEquals("1:05: Up to date\n0:59: older", StatusLog.add("1:00: Up to date\n0:59: older", "1:05", "Up to date"))
+    fun aRepeatKeepsTheTimeItStarted() {
+        assertEquals("1:00: Up to date\n0:59: older", StatusLog.add("1:00: Up to date\n0:59: older", "1:05", "Up to date"))
+    }
+
+    @Test
+    fun splitsEntriesIntoTimeAndText() {
+        assertEquals(
+            listOf(StatusLog.Entry("1:05 PM", "Failed: oops"), StatusLog.Entry("0:59 PM", "older")),
+            StatusLog.entries("1:05 PM: Failed: oops\n0:59 PM: older"),
+        )
     }
 }
