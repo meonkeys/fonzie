@@ -5,8 +5,12 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.widget.Button
@@ -24,28 +28,42 @@ class MainActivity : Activity() {
     private lateinit var permissionsButton: Button
     private lateinit var logoutButton: Button
     private lateinit var status: TextView
+    private lateinit var divider: View
+    private lateinit var log: TextView
     @Volatile private var loggingIn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = Settings(this)
+        val title = text("Fonzie", TITLE_SP).apply { setTypeface(typeface, Typeface.BOLD); centered() }
+        val description = text("Send and receive your phone's text messages from Nextcloud.").apply { centered() }
         serverField = EditText(this).apply {
             hint = "https://cloud.example.com"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, BODY_SP)
         }
         loginButton = button("Log in to Nextcloud") { logIn() }
         permissionsButton = button("Allow access to texts") { requestPermissions(PERMISSIONS, 1) }
-        logoutButton = button("Log out") { logOut() }
-        status = TextView(this).apply { setTextIsSelectable(true) }
+        logoutButton = button("Log out") { logOut() }.apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { setMargins(0, dp(16), 0, dp(16)) }
+        }
+        status = text().apply { centered() }
+        divider = View(this).apply {
+            setBackgroundColor(Color.GRAY)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+                .apply { setMargins(0, dp(16), 0, dp(16)) }
+        }
+        log = text().apply { setTextIsSelectable(true) }
 
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(32, 32, 32, 32)
-            listOf(serverField, loginButton, permissionsButton, logoutButton, status).forEach(::addView)
+            listOf(title, description, serverField, loginButton, permissionsButton, logoutButton, status, divider, log).forEach(::addView)
             // Android 15+ draws apps edge-to-edge: keep content out from under the system bars.
             setOnApplyWindowInsetsListener { v, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-                v.setPadding(bars.left + 32, bars.top + 32, bars.right + 32, bars.bottom + 32)
+                val margin = dp(24)
+                v.setPadding(bars.left + margin, bars.top + margin, bars.right + margin, bars.bottom + margin)
                 insets
             }
         })
@@ -67,11 +85,14 @@ class MainActivity : Activity() {
         loginButton.visibility = visibleIf(account == null && !loggingIn)
         permissionsButton.visibility = visibleIf(account != null && !permitted)
         logoutButton.visibility = visibleIf(account != null)
+        divider.visibility = visibleIf(account != null && permitted)
+        log.visibility = visibleIf(account != null && permitted)
+        log.text = settings.status
         status.text = when {
             loggingIn -> "Finish logging in in your browser, then come back here."
             account == null -> "Enter your Nextcloud address to get started."
             !permitted -> "Logged in as ${account.loginName}. Fonzie needs access to your texts to sync them."
-            else -> "Logged in as ${account.loginName} at ${account.server}\n\n${settings.status}"
+            else -> "Logged in as ${account.loginName} at\n${account.server}"
         }
         if (account != null && permitted) SyncService.start(this)
     }
@@ -107,12 +128,28 @@ class MainActivity : Activity() {
 
     private fun button(label: String, onClick: () -> Unit) = Button(this).apply {
         text = label
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, BODY_SP)
         setOnClickListener { onClick() }
     }
+
+    private fun text(content: String = "", sizeSp: Float = BODY_SP) = TextView(this).apply {
+        text = content
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+        setPadding(0, dp(8), 0, dp(8))
+    }
+
+    private fun TextView.centered() {
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        gravity = Gravity.CENTER_HORIZONTAL
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private fun visibleIf(condition: Boolean) = if (condition) View.VISIBLE else View.GONE
 
     private companion object {
+        const val BODY_SP = 18f
+        const val TITLE_SP = 32f
         val PERMISSIONS = arrayOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.POST_NOTIFICATIONS)
     }
 }

@@ -31,10 +31,11 @@ class Settings(context: Context) {
         .putLong("cursorDate.${table.prefix}", cursor.dateMillis)
         .apply()
 
-    /** One line for the main screen: what the background sync last did. */
-    var status: String
+    /** For the main screen: what the background sync did recently. */
+    val status: String
         get() = prefs.getString("status", "") ?: ""
-        set(value) = prefs.edit().putString("status", value).apply()
+
+    fun addStatus(time: String, text: String) = prefs.edit().putString("status", StatusLog.add(status, time, text)).apply()
 }
 
 class Account(val server: String, val loginName: String, val appPassword: String)

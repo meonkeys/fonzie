@@ -142,7 +142,7 @@ class SyncService : Service() {
 
     private fun status(text: String) {
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
-        settings.status = "$time: $text"
+        settings.addStatus(time, text)
         Log.i(TAG, text)
     }
 
