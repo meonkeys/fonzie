@@ -1,5 +1,5 @@
 .git/
-composer/
-node_modules/
-js/
+nextcloud/composer/
+nextcloud/node_modules/
+nextcloud/js/
 android/

@@ -10,7 +10,7 @@ app := "fonzie"
 # Run containers as the host user so files written into the bind-mounted
 # repo (composer/, node_modules/) aren't owned by root. HOME=/tmp gives
 # psalm/npm a writable cache dir.
-run := 'docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app'
+run := 'docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app/nextcloud'
 
 # Gradle's cache and the debug signing key live in android/.home so they
 # survive between runs (and builds work offline). Java ignores $HOME, so
@@ -21,7 +21,12 @@ gradle := android_run + " " + app + "-android gradle --no-daemon --quiet"
 # The release key must outlive this repo checkout: losing it means users
 # can't update without uninstalling. Back it up.
 keystore := env("KEYSTORE", home_directory() / ".android/fonzie-release.jks")
+
+# Both apps share one version. Each keeps it in its native file (F-Droid and
+# Nextcloud read those directly); `just bump` changes both, `just test` checks.
 version := `sed -n 's/.*versionName = "\(.*\)"/\1/p' android/app/build.gradle.kts`
+version_code := `sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' android/app/build.gradle.kts`
+nextcloud_version := `sed -n 's|.*<version>\(.*\)</version>.*|\1|p' nextcloud/appinfo/info.xml`
 
 # List recipes
 default:
@@ -37,7 +42,10 @@ setup:
     {{gradle}} assembleDebug
 
 # Run all tests
-test: test-php test-js test-android
+test: test-version test-php test-js test-android
+
+test-version:
+    @test "{{version}}" = "{{nextcloud_version}}" || { echo "Version mismatch: android {{version}}, nextcloud {{nextcloud_version}}"; exit 1; }
 
 test-php:
     {{run}} {{app}}-test composer/bin/phpunit
@@ -68,19 +76,10 @@ assets:
 # own composer/ has dev tooling like psalm/phpunit that shouldn't ship).
 # Build Nextcloud app tarball
 package: assets
-    rm -rf build
+    rm -rf build/{{app}} build/{{app}}.tar.gz
     mkdir -p build/{{app}}
-    rsync -a \
-        --exclude=.claude --exclude=.git --exclude=.gitignore --exclude=.dockerignore \
-        --exclude=.php-cs-fixer.cache --exclude=.php-cs-fixer.dist.php \
-        --exclude=.phpunit.result.cache --exclude=.local-creds.json \
-        --exclude=AGENTS.md --exclude=Dockerfile --exclude=justfile \
-        --exclude=android --exclude=build --exclude=composer \
-        --exclude=docker-compose.yml --exclude=node_modules \
-        --exclude=package-lock.json --exclude=package.json \
-        --exclude=phpunit.xml --exclude=psalm.xml --exclude=src \
-        --exclude=tests --exclude=webpack.config.js --exclude='*.swp' \
-        ./ build/{{app}}/
+    cd nextcloud && cp -r appinfo img js lib templates composer.json composer.lock ../build/{{app}}/
+    cp COPYING build/{{app}}/
     docker build --target test -t {{app}}-test .
     docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/build/{{app}}":/app -w /app \
         {{app}}-test composer install --no-dev --optimize-autoloader --no-interaction
@@ -92,6 +91,13 @@ apk:
     {{gradle}} assembleDebug
     @echo "APK written to android/app/build/outputs/apk/debug/app-debug.apk"
     @echo "Install with: adb install -r android/app/build/outputs/apk/debug/app-debug.apk"
+
+# Set both apps' version and increment Android's versionCode
+bump new_version:
+    sed -i 's|<version>.*</version>|<version>{{new_version}}</version>|' nextcloud/appinfo/info.xml
+    sed -i 's/versionName = ".*"/versionName = "{{new_version}}"/' android/app/build.gradle.kts
+    sed -i "s/versionCode = {{version_code}}/versionCode = $(( {{version_code}} + 1 ))/" android/app/build.gradle.kts
+    @echo "Now write android/fastlane/metadata/android/en-US/changelogs/$(( {{version_code}} + 1 )).txt"
 
 # One-time: create the release signing key (prompts for a password)
 keystore:

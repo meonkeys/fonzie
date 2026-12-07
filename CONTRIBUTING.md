@@ -11,6 +11,9 @@ Everything runs in Docker, no local PHP/Nextcloud/Node install needed.
 You need [Docker](https://docs.docker.com/engine/install/) and [just](https://just.systems) (`apt install just`).
 Run `just` to list all recipes.
 
+`nextcloud/` is the Nextcloud app, `android/` is the phone app.
+Shared tooling lives at the top level.
+
 ```
 just setup      # one-time: build images, get dependencies (needs network)
 just test       # run all tests
@@ -38,8 +41,8 @@ F-Droid builds the phone app from the tag and publishes it only if its build mat
 One-time: `just keystore`, then back up the keystore file and its password.
 Lose either and phone users must uninstall to update.
 
-1. Bump `versionName` and `versionCode` in `android/app/build.gradle.kts` and `<version>` in `appinfo/info.xml`.
-1. Add `android/fastlane/metadata/android/en-US/changelogs/VERSIONCODE.txt` (500 characters max).
+1. `just bump X.Y.Z`
+1. Write the changelog file it names (500 characters max).
 1. Commit, tag `vX.Y.Z`, push the commit and tag.
 1. From a clean checkout of the tag, `just release`.
 1. Attach `build/fonzie-X.Y.Z.apk` to a GitHub release named `vX.Y.Z`.

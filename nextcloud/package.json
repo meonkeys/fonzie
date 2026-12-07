@@ -1,7 +1,6 @@
 {
     "name": "fonzie",
     "description": "Send and receive your phone's SMS from Nextcloud",
-    "version": "0.0.1",
     "license": "AGPL-3.0-or-later",
     "private": true,
     "scripts": {
