@@ -14,17 +14,7 @@ Run `just` to list all recipes.
 `nextcloud/` is the Nextcloud app, `android/` is the phone app.
 Shared tooling lives at the top level.
 
-```
-just setup      # one-time: build images, get dependencies (needs network)
-just test       # run all tests
-just dev-up     # start a throwaway Nextcloud instance at localhost:8080 (admin/admin)
-just dev-enable # enable the Fonzie app in that instance
-just dev-down   # stop container(s)
-just package    # build Nextcloud app tarball
-just apk        # build mobile app
-```
-
-`just dev-up` takes a few minutes.
+`just dev-up` may take a minute or two the first time you run it.
 Watch `docker compose logs -f` and wait for the install to finish before trying `just dev-enable`.
 
 If the mobile app gets a 400 error on login, you may have to do something like this:
