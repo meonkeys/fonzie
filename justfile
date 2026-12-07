@@ -5,8 +5,6 @@
 # `just setup` needs the network once (docker pulls + composer/npm installs);
 # after that, everything runs offline.
 
-set ignore-comments
-
 app := "fonzie"
 
 # Run containers as the host user so files written into the bind-mounted
