@@ -2,8 +2,8 @@
 
 View, receive, and send SMS and MMS messages with an existing mobile phone+plan using Nextcloud.
 
-> [!CAUTION]
-> This is pre-alpha software. It might work or it might break. You may lose data.
+> [!TIP]
+> This works well, but it is clunky to install. Wait for it to enter app stores if you don't want to sideload / install by hand.
 
 ![](screenshot.webp)
 
@@ -21,6 +21,7 @@ View, receive, and send SMS and MMS messages with an existing mobile phone+plan 
 - Phone is source of truth for message data, including message read status.
 - Nextcloud Contacts is source of truth for mapping names to phone numbers.
 - Fonzie is a tool, not a source of truth.
+- Reaction messages (`Joe Emphasized "thank you"`) are converted to emoji reaction icons.
 
 ## User guide
 
@@ -28,7 +29,7 @@ View, receive, and send SMS and MMS messages with an existing mobile phone+plan 
 
 #### Nextcloud app
 
-This is developer-centric for now (during pre-alpha).
+This is developer-centric for now.
 If this app is added to the [Nextcloud app store](https://apps.nextcloud.com), install & update will work like other apps in the store.
 
 1. run `just package`
@@ -38,7 +39,7 @@ If this app is added to the [Nextcloud app store](https://apps.nextcloud.com), i
 
 #### Mobile app
 
-This is developer-centric for now (during pre-alpha).
+This is developer-centric for now.
 If this app is added to F-Droid, install & update will work like other apps in F-Droid.
 
 1. run `just apk`
