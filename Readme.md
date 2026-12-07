@@ -31,7 +31,7 @@ View, receive, and send SMS and MMS messages with an existing mobile phone+plan 
 This is developer-centric for now (during pre-alpha).
 If this app is added to the [Nextcloud app store](https://apps.nextcloud.com), install & update will work like other apps in the store.
 
-1. run `make package`
+1. run `just package`
 1. copy tarball to server
 1. explode the tarball in a server app folder
 1. on server, run `occ app:enable fonzie`
@@ -41,7 +41,7 @@ If this app is added to the [Nextcloud app store](https://apps.nextcloud.com), i
 This is developer-centric for now (during pre-alpha).
 If this app is added to F-Droid, install & update will work like other apps in F-Droid.
 
-1. run `make apk`
+1. run `just apk`
 1. sideload Fonzie android app on phone: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`
 1. start Fonzie on phone, log in
 
@@ -57,7 +57,7 @@ Conversations are labelled with a name from your Nextcloud contacts when a phone
 
 #### Nextcloud app
 
-1. run `make package`
+1. run `just package`
 1. copy tarball to server
 1. delete exploded app folder on server if it exists
 1. explode new-version tarball on server

@@ -8,19 +8,21 @@
 ## Dev/test/build
 
 Everything runs in Docker, no local PHP/Nextcloud/Node install needed.
+You need [Docker](https://docs.docker.com/engine/install/) and [just](https://just.systems) (`apt install just`).
+Run `just` to list all recipes.
 
 ```
-make setup      # one-time: build images, get dependencies (needs network)
-make test       # run all tests
-make dev-up     # start a throwaway Nextcloud instance at localhost:8080 (admin/admin)
-make dev-enable # enable the Fonzie app in that instance
-make dev-down   # stop container(s)
-make package    # build Nextcloud app tarball
-make apk        # build mobile app
+just setup      # one-time: build images, get dependencies (needs network)
+just test       # run all tests
+just dev-up     # start a throwaway Nextcloud instance at localhost:8080 (admin/admin)
+just dev-enable # enable the Fonzie app in that instance
+just dev-down   # stop container(s)
+just package    # build Nextcloud app tarball
+just apk        # build mobile app
 ```
 
-`make dev-up` takes a few minutes.
-Watch `docker compose logs -f` and wait for the install to finish before trying `make dev-enable`.
+`just dev-up` takes a few minutes.
+Watch `docker compose logs -f` and wait for the install to finish before trying `just dev-enable`.
 
 If the mobile app gets a 400 error on login, you may have to do something like this:
 
@@ -33,13 +35,13 @@ docker compose exec nextcloud php occ config:system:set trusted_domains 1 --valu
 One tag (`vX.Y.Z`) releases both apps.
 F-Droid builds the phone app from the tag and publishes it only if its build matches our signed APK byte for byte ([reproducible builds](https://f-droid.org/docs/Reproducible_Builds/)).
 
-One-time: `make keystore`, then back up the keystore file and its password.
+One-time: `just keystore`, then back up the keystore file and its password.
 Lose either and phone users must uninstall to update.
 
 1. Bump `versionName` and `versionCode` in `android/app/build.gradle.kts` and `<version>` in `appinfo/info.xml`.
 1. Add `android/fastlane/metadata/android/en-US/changelogs/VERSIONCODE.txt` (500 characters max).
 1. Commit, tag `vX.Y.Z`, push the commit and tag.
-1. From a clean checkout of the tag, `make release`.
+1. From a clean checkout of the tag, `just release`.
 1. Attach `build/fonzie-X.Y.Z.apk` to a GitHub release named `vX.Y.Z`.
 
 ## AI Policy

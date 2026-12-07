@@ -3,7 +3,7 @@ plugins {
 }
 
 // Release signing is opt-in so F-Droid (and anyone without the key) can still
-// build an unsigned release APK. See `make release`.
+// build an unsigned release APK. See `just release`.
 val releaseKeystore: String? = System.getenv("FONZIE_KEYSTORE")
 
 android {

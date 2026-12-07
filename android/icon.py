@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Adam Monsen <haircut@gmail.com>
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Generate the launcher icon from android/icon.svg. Run via `make icon`.
+"""Generate the launcher icon from android/icon.svg. Run via `just icon`.
 
 Writes the adaptive icon's foreground as an Android vector drawable, and prints a square SVG of the whole icon
 on stdout for rendering the F-Droid store icon.
@@ -107,7 +107,7 @@ def vector(root, center):
     paths = ''.join(path_xml(d, a, grads) for d, a in shapes(root, {}))
     cx, cy = center
     return f'''<?xml version="1.0" encoding="utf-8"?>
-<!-- Generated from android/icon.svg by `make icon`. Do not edit. -->
+<!-- Generated from android/icon.svg by `just icon`. Do not edit. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"

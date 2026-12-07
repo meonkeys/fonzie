@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-// Conversation logic with no Vue or DOM in it, so `make test-js` can test it
+// Conversation logic with no Vue or DOM in it, so `just test-js` can test it
 // with plain Node. Shapes are what GET /apps/fonzie/inbox returns.
 
 /**
