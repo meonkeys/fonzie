@@ -73,7 +73,7 @@ package: assets
     rm -rf build
     mkdir -p build/{{app}}
     rsync -a \
-        --exclude=.git --exclude=.gitignore --exclude=.dockerignore \
+        --exclude=.claude --exclude=.git --exclude=.gitignore --exclude=.dockerignore \
         --exclude=.php-cs-fixer.cache --exclude=.php-cs-fixer.dist.php \
         --exclude=.phpunit.result.cache --exclude=.local-creds.json \
         --exclude=AGENTS.md --exclude=Dockerfile --exclude=justfile \
