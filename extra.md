@@ -1,17 +1,19 @@
-# other stuff
+# Supplemental docs
 
-## TO DO
+## Ideas
 
-- [ ] improve UI. make it more like Files/etc. w/rounded main content area and collapsible left nav
-- [ ] add buttons/menus in lower left, like Files/etc.
-- [ ] nextcloud notifications for new messages
-- [ ] simplify initial config: add a personal/user settings page where user can enter secrets (and guide/redirect them to it)
-- [ ] auto-delete messages... some/all manually? all but most recent *n* messages? all older than last *n* days?
-- [ ] ensure `app:disable` cleans up leftover detritus (stuff stored in db, webhook)
-- [ ] display sent message status (delivered/read, if/as available) -- check marks in lower-right, right of message timestamp
-- [ ] review [tutorials/best practices](https://nextcloud.com/developer/#tutorials)
+- improve UI. make it more like Files/etc. w/rounded main content area and collapsible left nav
+- add buttons/menus in lower left, like Files/etc.
+- nextcloud notifications for new messages
+- simplify initial config: add a personal/user settings page where user can enter secrets (and guide/redirect them to it)
+- auto-delete messages... some/all manually? all but most recent *n* messages? all older than last *n* days?
+- ensure `app:disable` cleans up leftover detritus (stuff stored in db, webhook)
+- display sent message status (delivered/read, if/as available) -- check marks in lower-right, right of message timestamp
+- review [tutorials/best practices](https://nextcloud.com/developer/#tutorials)
+- if you just want to be able to write text messages with a keyboard, consider pairing a bluetooth keyboard with your phone
+- Instead of having its own UI, maybe this app should instead integrate with Nextcloud Talk. It could add a new chat for every SMS/MMS conversation.
 
-## Other stuff to check out / ideas
+## References
 
 - Related work
     - https://apps.nextcloud.com/apps/sms_relentless - requires an SMS/MMS enabled phone number acquired from Telnyx, Plivo, Twilio
@@ -25,5 +27,3 @@
 - [issue: get SMSGate on F-Droid](https://github.com/capcom6/android-sms-gateway/issues/165) (WIP as of 2026-11-18)
 - [discussion: SMSGate sync sent messages](https://github.com/capcom6/android-sms-gateway/discussions/497) (will accept PR)
 - [discussion: SMSGate group chat support](https://github.com/capcom6/android-sms-gateway/discussions/496) (no plans to implement)
-- if you just want to be able to write text messages with a keyboard, consider pairing a bluetooth keyboard with your phone
-- Instead of having its own UI, maybe this app should instead integrate with Nextcloud Talk. It could add a new chat for every SMS/MMS conversation.
