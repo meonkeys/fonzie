@@ -500,6 +500,11 @@ export default {
 	margin-top: 16px;
 }
 
+.fonzie__message-body {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
 .fonzie__message-time {
 	display: block;
 	text-align: right;
